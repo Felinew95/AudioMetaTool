@@ -21,9 +21,9 @@ Version : 1.2
 
 from pathlib import Path
 
-from src.config import NOM_PLAYLIST_DEFAUT, trouver_dossier_musique
-from src.library.traitement import PlaylistAudioXSPFBuilder, SerialiseurXSPF
-
+from config.constantes import NOM_PLAYLIST_DEFAUT, trouver_dossier_musique
+from library.traitement.PlaylistAudioXSPFBuilder import PlaylistAudioXSPFBuilder
+from library.traitement.SerialiseurXSPF import SerialiseurXSPF
 
 def test_playlist_reelle() -> None:
     """Génère une playlist XSPF à partir des fichiers audio disponibles."""

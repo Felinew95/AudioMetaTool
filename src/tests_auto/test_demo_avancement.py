@@ -22,17 +22,15 @@ Auteur : Nassim BERRANDOU
 Version : 1.1
 """
 
+# Importation des modules
 from pathlib import Path
 
-from src.config import NOM_PLAYLIST_TEST_AVANCEMENT
-from src.library.traitement import (
-    ExplorateurAudio,
-    PisteAudioBuilder,
-    PlaylistAudioXSPFBuilder,
-    SerialiseurXSPF,
-)
-from src.config import trouver_dossier_musique
+from config.constantes import trouver_dossier_musique, NOM_PLAYLIST_TEST_AVANCEMENT
 
+from library.traitement.ExplorateurAudio import ExplorateurAudio
+from library.traitement.PisteAudioBuilder import PisteAudioBuilder
+from library.traitement.PlaylistAudioXSPFBuilder import PlaylistAudioXSPFBuilder
+from library.traitement.SerialiseurXSPF import SerialiseurXSPF
 
 def test_exploration() -> None:
     """Vérifie que l'exploration trouve des fichiers audio."""
