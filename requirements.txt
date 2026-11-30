@@ -1,4 +1,5 @@
-mutagen>=1.47.0
-pygame>=2.5.0
-pandas>=2.0.0
-PyQt5>=5.15.11,<6
+mutagen==1.48.1
+pygame==2.6.1
+pandas==3.1.2
+PyQt5==5.15.11
+PyQt5-sip==12.15.0
