@@ -28,7 +28,8 @@ Version : 1.2
 """
 
 # Importation des modules
-from library.utilitaires.outils import convertir_duree
+from src.library.utilitaires.outils import convertir_duree
+
 
 class MetadonneesAudio:
     """
@@ -41,17 +42,18 @@ class MetadonneesAudio:
     Auteur : Alexandre BURIN
     Version : 1.2
     """
+
     def __init__(
-            self,
-            titre: str,
-            artiste: str,
-            album: str,
-            genre: str,
-            annee: int,
-            num_piste: int,
-            duree: float|int,
-            artiste_album: str,
-            compositeur: str
+        self,
+        titre: str,
+        artiste: str,
+        album: str,
+        genre: str,
+        annee: int,
+        num_piste: int,
+        duree: float | int,
+        artiste_album: str,
+        compositeur: str,
     ) -> None:
         """
         Initialise les métadonnées textuelles d'un fichier audio.
@@ -84,7 +86,7 @@ class MetadonneesAudio:
         self._genre: str = genre
         self._annee: int = annee
         self._num_piste: int = num_piste
-        self._duree: float|int = duree
+        self._duree: float | int = duree
         self._artiste_album: str = artiste_album
         self._compositeur: str = compositeur
 
@@ -122,15 +124,15 @@ class MetadonneesAudio:
 
         # Compare les métadonnées des deux objets
         return (
-            self._titre == valeur._titre and
-            self._artiste == valeur._artiste and
-            self._album == valeur._album and
-            self._genre == valeur._genre and
-            self._annee == valeur._annee and
-            self._num_piste == valeur._num_piste and
-            abs(self._duree - valeur._duree) < 1e9 and
-            self._artiste_album == valeur._artiste_album and
-            self._compositeur == valeur._compositeur
+            self._titre == valeur._titre
+            and self._artiste == valeur._artiste
+            and self._album == valeur._album
+            and self._genre == valeur._genre
+            and self._annee == valeur._annee
+            and self._num_piste == valeur._num_piste
+            and abs(self._duree - valeur._duree) < 1e9
+            and self._artiste_album == valeur._artiste_album
+            and self._compositeur == valeur._compositeur
         )
 
     def _get_titre(self) -> str:
@@ -257,7 +259,7 @@ class MetadonneesAudio:
             raise ValueError("Le numéro de piste doit être supérieur ou égal à 1.")
         self._num_piste = num_piste
 
-    def _get_duree(self) -> float|int:
+    def _get_duree(self) -> float | int:
         """
         Retourne la durée du fichier audio.
 
@@ -265,7 +267,7 @@ class MetadonneesAudio:
         """
         return self._duree
 
-    def _set_duree(self, duree: float|int) -> None:
+    def _set_duree(self, duree: float | int) -> None:
         """
         Modifie la durée du fichier audio après validation.
 
@@ -329,4 +331,4 @@ class MetadonneesAudio:
     num_piste: property = property(_get_num_piste, _set_num_piste)
     duree: property = property(_get_duree, _set_duree)
     artiste_album: property = property(_get_artiste_album, _set_artiste_album)
-    compositeur:property = property(_get_compositeur, _set_compositeur)
+    compositeur: property = property(_get_compositeur, _set_compositeur)

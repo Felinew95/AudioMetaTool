@@ -36,9 +36,9 @@ from PyQt5.QtWidgets import (
     QVBoxLayout,
 )
 
-from ...library.donnees.PisteAudio import PisteAudio
-from ...library.traitement.ExplorateurAudio import ExplorateurAudio
-from ...library.traitement.PisteAudioBuilder import PisteAudioBuilder
+from src.library.donnees.PisteAudio import PisteAudio
+from src.library.traitement.ExplorateurAudio import ExplorateurAudio
+from src.library.traitement.PisteAudioBuilder import PisteAudioBuilder
 
 
 class TableauMorceaux(QFrame):

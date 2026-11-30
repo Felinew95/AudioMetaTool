@@ -25,7 +25,7 @@ Version : 1.1
 
 # Importation des modules
 from src.library.donnees.PisteAudio import PisteAudio
-from library.utilitaires.outils import convertir_duree
+from src.library.utilitaires.outils import convertir_duree
 
 class PlaylistAudioXSPF:
     """

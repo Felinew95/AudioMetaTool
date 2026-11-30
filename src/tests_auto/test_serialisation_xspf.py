@@ -19,9 +19,9 @@ Version : 1.0
 # Importation des modules
 from pathlib import Path
 
-from config.constantes import FICHIER_TEST_CLASSES
-from library.traitement.SerialiseurXSPF import SerialiseurXSPF
-from tests_auto.tests_classes import creer_playlist_csv
+from src.config.constantes import FICHIER_TEST_CLASSES
+from src.library.traitement.SerialiseurXSPF import SerialiseurXSPF
+from src.tests_auto.tests_classes import creer_playlist_csv
 
 
 def test_serialisation_xspf() -> None:

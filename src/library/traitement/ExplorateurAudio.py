@@ -21,7 +21,7 @@ Version : 1.1
 
 # Importation des modules
 from pathlib import Path
-from config.constantes import EXTENSIONS_AUTORISES
+from src.config.constantes import EXTENSIONS_AUTORISES
 
 class ExplorateurAudio:
     """

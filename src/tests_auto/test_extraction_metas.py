@@ -19,8 +19,8 @@ Version : 1.1
 """
 
 # Importation des modules
-from config.constantes import trouver_dossier_musique
-from library.traitement.PlaylistAudioXSPFBuilder import PlaylistAudioXSPFBuilder
+from src.config.constantes import trouver_dossier_musique
+from src.library.traitement.PlaylistAudioXSPFBuilder import PlaylistAudioXSPFBuilder
 
 def test_extraction_metas() -> None:
     """

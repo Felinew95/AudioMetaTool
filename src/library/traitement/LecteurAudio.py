@@ -27,7 +27,7 @@ Version : 1.3
 # Importation des modules
 import pygame
 
-from config.constantes import FREQUENCE_RAFRAICHISSEMENT
+from src.config.constantes import FREQUENCE_RAFRAICHISSEMENT
 from threading import Thread
 
 

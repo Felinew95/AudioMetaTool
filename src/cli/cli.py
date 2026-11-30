@@ -24,9 +24,9 @@ from pathlib import Path
 
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 
-from config.constantes import NOM_PLAYLIST_DEFAUT, CHEMIN_PLAYLIST_DEFAUT, DOSSIER_PLAYLIST_DEFAUT, \
+from src.config.constantes import NOM_PLAYLIST_DEFAUT, CHEMIN_PLAYLIST_DEFAUT, DOSSIER_PLAYLIST_DEFAUT, \
     EXTENSIONS_AUTORISES, FICHIER_EXEMPLE_GUI, FICHIER_DESCRIPTION_CLI, TIMEOUT_LECTURE_AUDIO
-from library.utilitaires.outils import lire_fichier
+from src.library.utilitaires.outils import lire_fichier
 from src.library.donnees.PisteAudio import PisteAudio
 from src.library.donnees.PlaylistAudioXSPF import PlaylistAudioXSPF
 from src.library.traitement.LecteurAudio import LecteurAudio

@@ -15,11 +15,11 @@ Version : 1.0
 # Importation des modules
 import pandas as pd
 
-from config.constantes import FICHIER_TEST_CLASSES
-from library.donnees.MetadonneesAudio import MetadonneesAudio
-from library.donnees.PisteAudio import PisteAudio
-from library.donnees.PlaylistAudioXSPF import PlaylistAudioXSPF
-from library.donnees.PochettePiste import PochettePiste
+from src.config.constantes import FICHIER_TEST_CLASSES
+from src.library.donnees.MetadonneesAudio import MetadonneesAudio
+from src.library.donnees.PisteAudio import PisteAudio
+from src.library.donnees.PlaylistAudioXSPF import PlaylistAudioXSPF
+from src.library.donnees.PochettePiste import PochettePiste
 
 def creer_playlist_csv(fichier: str = FICHIER_TEST_CLASSES) -> PlaylistAudioXSPF:
     """

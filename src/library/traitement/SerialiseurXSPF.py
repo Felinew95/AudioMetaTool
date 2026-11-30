@@ -27,8 +27,8 @@ Version : 1.0
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from library.donnees.PisteAudio import PisteAudio
-from library.donnees.PlaylistAudioXSPF import PlaylistAudioXSPF
+from src.library.donnees.PisteAudio import PisteAudio
+from src.library.donnees.PlaylistAudioXSPF import PlaylistAudioXSPF
 
 
 class SerialiseurXSPF:
