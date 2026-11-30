@@ -1,0 +1,368 @@
+"""
+Module : TableauMorceaux.py
+
+Description :
+    Ce module définit la classe TableauMorceaux, qui permet
+    d'importer et d'afficher les fichiers audio de la bibliothèque.
+
+    La classe utilise les composants métier d'AudioMetaTool
+    pour explorer les dossiers et extraire les métadonnées.
+
+Historique des versions :
+    - 1.0 : Création du tableau, importation des fichiers
+            audio et recherche des morceaux.
+
+Auteur : Nassim BERRANDOU
+Version : 1.0
+"""
+
+# Importation des modules
+from pathlib import Path
+from typing import cast
+
+from mutagen import MutagenError
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (
+    QAbstractItemView,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+)
+
+from ...library.donnees.PisteAudio import PisteAudio
+from ...library.traitement.ExplorateurAudio import ExplorateurAudio
+from ...library.traitement.PisteAudioBuilder import PisteAudioBuilder
+
+
+class TableauMorceaux(QFrame):
+    """
+    Représente la bibliothèque musicale de l'application.
+
+    Attributs de classe :
+        piste_selectionnee (pyqtSignal) : Signal de sélection.
+        lecture_demandee (pyqtSignal) : Signal de lecture.
+
+    Attributs d'instance :
+        _pistes (list[PisteAudio]) : Liste des pistes importées.
+        _disposition (QVBoxLayout) : Disposition principale.
+        _titre (QLabel) : Titre de la catégorie musicale.
+        _compteur (QLabel) : Nombre de morceaux affichés.
+        _tableau (QTableWidget) : Tableau des morceaux.
+        _recherche (str) : Texte de recherche actuel.
+    """
+
+    # Déclaration des signaux
+    piste_selectionnee = pyqtSignal(object)
+    lecture_demandee = pyqtSignal(object)
+
+    def __init__(self) -> None:
+        """
+        Initialise la bibliothèque musicale.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        super().__init__()
+
+        # Configuration du panneau
+        self.setObjectName("bibliotheque")
+        self.setAccessibleName("Bibliothèque musicale")
+
+        # Initialisation des données
+        self._pistes: list[PisteAudio] = []
+        self._recherche: str = ""
+
+        # Création de la disposition principale
+        self._disposition = QVBoxLayout(self)
+        self._disposition.setContentsMargins(20, 20, 20, 20)
+        self._disposition.setSpacing(12)
+
+        self._initialiser_interface()
+
+    def _initialiser_interface(self) -> None:
+        """
+        Initialise les composants de la bibliothèque.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        # Création du titre
+        self._titre = QLabel("Morceaux")
+        self._titre.setObjectName("titrePrincipal")
+
+        self._disposition.addWidget(self._titre)
+
+        # Création du compteur
+        self._compteur = QLabel("0 morceau")
+        self._compteur.setObjectName("compteurMorceaux")
+
+        self._disposition.addWidget(self._compteur)
+
+        # Création de la barre d'actions
+        actions = QHBoxLayout()
+
+        bouton_fichiers = QPushButton("Importer fichiers")
+        bouton_fichiers.setObjectName("boutonPrincipal")
+        bouton_fichiers.setAccessibleName("Importer des fichiers audio")
+        bouton_fichiers.clicked.connect(self._importer_fichiers)
+
+        bouton_dossier = QPushButton("Importer dossier")
+        bouton_dossier.setAccessibleName("Importer un dossier de musique")
+        bouton_dossier.clicked.connect(self._importer_dossier)
+
+        actions.addWidget(bouton_fichiers)
+        actions.addWidget(bouton_dossier)
+        actions.addStretch()
+
+        self._disposition.addLayout(actions)
+
+        # Création du tableau
+        self._tableau = QTableWidget()
+        self._tableau.setAccessibleName("Liste des morceaux")
+        self._tableau.setColumnCount(4)
+
+        self._tableau.setHorizontalHeaderLabels(["Titre", "Artiste", "Format", "Durée"])
+
+        self._tableau.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+
+        self._tableau.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
+
+        self._tableau.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+
+        self._tableau.setAlternatingRowColors(True)
+        self._tableau.setShowGrid(False)
+        entete_verticale = cast(QHeaderView, self._tableau.verticalHeader())
+        entete_verticale.setVisible(False)
+        entete_verticale.setDefaultSectionSize(44)
+
+        # Configuration des dimensions des colonnes
+        entete = cast(QHeaderView, self._tableau.horizontalHeader())
+
+        entete.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        entete.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        entete.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        entete.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+
+        # Connexion des événements du tableau
+        self._tableau.itemSelectionChanged.connect(self._selectionner_piste)
+
+        self._tableau.cellDoubleClicked.connect(self._demander_lecture)
+
+        self._disposition.addWidget(self._tableau, 1)
+
+    def _importer_fichiers(self) -> None:
+        """
+        Ouvre une boîte de dialogue de sélection de fichiers.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        fichiers, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Importer des fichiers audio",
+            "",
+            "Fichiers audio (*.mp3 *.flac *.MP3 *.FLAC)",
+        )
+
+        if fichiers:
+            self._ajouter_pistes(fichiers)
+
+    def _importer_dossier(self) -> None:
+        """
+        Explore récursivement un dossier sélectionné.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        dossier = QFileDialog.getExistingDirectory(
+            self,
+            "Importer un dossier de musique",
+        )
+
+        if not dossier:
+            return
+
+        try:
+            explorateur = ExplorateurAudio(Path(dossier))
+            fichiers = explorateur.extraire_fichiers_musique()
+
+        except (OSError, ValueError) as erreur:
+            QMessageBox.warning(
+                self,
+                "Erreur d'exploration",
+                str(erreur),
+            )
+            return
+
+        if not fichiers:
+            QMessageBox.information(
+                self,
+                "Dossier vide",
+                "Aucun fichier audio compatible trouvé.",
+            )
+            return
+
+        self._ajouter_pistes(fichiers)
+
+    def _ajouter_pistes(self, fichiers: list[str]) -> None:
+        """
+        Construit les pistes et les ajoute à la bibliothèque.
+
+        Ignore les fichiers déjà présents et signale les
+        erreurs rencontrées pendant l'importation.
+
+        :param fichiers: Liste des chemins des fichiers audio.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        erreurs: list[str] = []
+
+        chemins_existants = {
+            Path(piste.chemin_fichier).resolve() for piste in self._pistes
+        }
+
+        for fichier in fichiers:
+            try:
+                chemin = Path(fichier).resolve()
+
+                if chemin in chemins_existants:
+                    continue
+
+                # Construction de la piste audio
+                builder = PisteAudioBuilder()
+                builder.fichier = chemin
+                piste = builder.construire()
+
+                self._pistes.append(piste)
+                chemins_existants.add(chemin)
+
+            except (OSError, ValueError, MutagenError) as erreur:
+                erreurs.append(f"{Path(fichier).name} : {erreur}")
+
+        self._actualiser_tableau()
+
+        # Affichage des erreurs éventuelles
+        if erreurs:
+            QMessageBox.warning(
+                self,
+                "Erreurs d'importation",
+                "\n".join(erreurs),
+            )
+
+    def _actualiser_tableau(self) -> None:
+        """
+        Actualise le tableau selon les pistes et la recherche.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        self._tableau.setRowCount(0)
+
+        for piste in self._pistes:
+            metas = piste.metadonnees
+
+            # Recherche dans les métadonnées
+            informations = " ".join(
+                [
+                    metas.titre,
+                    metas.artiste,
+                    metas.album,
+                    metas.genre,
+                ]
+            ).casefold()
+
+            if self._recherche not in informations:
+                continue
+
+            # Création d'une nouvelle ligne
+            ligne = self._tableau.rowCount()
+            self._tableau.insertRow(ligne)
+
+            # Création des cellules
+            titre = QTableWidgetItem(metas.titre)
+            artiste = QTableWidgetItem(metas.artiste)
+
+            extension = Path(piste.chemin_fichier).suffix
+            format_audio = QTableWidgetItem(extension.lstrip(".").upper())
+
+            duree = QTableWidgetItem(self._formater_duree(metas.duree))
+
+            # Association de la piste à la ligne
+            titre.setData(Qt.ItemDataRole.UserRole, piste)
+
+            self._tableau.setItem(ligne, 0, titre)
+            self._tableau.setItem(ligne, 1, artiste)
+            self._tableau.setItem(ligne, 2, format_audio)
+            self._tableau.setItem(ligne, 3, duree)
+
+        # Actualisation du compteur
+        nombre = self._tableau.rowCount()
+        pluriel = "x" if nombre > 1 else ""
+
+        self._compteur.setText(f"{nombre} morceau{pluriel}")
+
+    def filtrer_morceaux(self, recherche: str) -> None:
+        """
+        Filtre les morceaux selon le texte de recherche.
+
+        :param recherche: Texte recherché par l'utilisateur.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        self._recherche = recherche.strip().casefold()
+        self._actualiser_tableau()
+
+    def afficher_categorie(self, categorie: str) -> None:
+        """
+        Actualise le titre de la catégorie musicale.
+
+        :param categorie: Nom de la catégorie sélectionnée.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        self._titre.setText(categorie)
+
+    def _selectionner_piste(self) -> None:
+        """
+        Émet la piste actuellement sélectionnée.
+        Émet None lorsqu'aucune piste n'est sélectionnée.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        if not self._tableau.selectedItems():
+            self.piste_selectionnee.emit(None)
+            return
+
+        ligne = self._tableau.currentRow()
+        cellule = self._tableau.item(ligne, 0)
+
+        if cellule is not None:
+            piste = cellule.data(Qt.ItemDataRole.UserRole)
+            self.piste_selectionnee.emit(piste)
+
+    def _demander_lecture(self, ligne: int, colonne: int) -> None:
+        """
+        Émet une demande de lecture après un double-clic.
+
+        :param ligne: Indice de la ligne sélectionnée.
+        :param colonne: Indice de la colonne sélectionnée.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        cellule = self._tableau.item(ligne, 0)
+
+        if cellule is not None:
+            piste = cellule.data(Qt.ItemDataRole.UserRole)
+            self.lecture_demandee.emit(piste)
+
+    @staticmethod
+    def _formater_duree(duree: float | int) -> str:
+        """
+        Convertit une durée en minutes et secondes.
+
+        :param duree: Durée du morceau en secondes.
+        :return: Durée formatée sous la forme MM:SS.
+        """
+        minutes, secondes = divmod(int(duree), 60)
+
+        return f"{minutes:02d}:{secondes:02d}"

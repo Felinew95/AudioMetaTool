@@ -1,0 +1,194 @@
+
+/*
+ * Module : clair.qss
+ * Description : Feuille de style du thème clair.
+ * Auteur : Nassim BERRANDOU
+ * Version : 1.0
+ */
+
+/* Style général */
+QWidget {
+    background-color: #FFFFFF;
+    color: #202024;
+    font-size: 14px;
+}
+
+/* Barre latérale */
+QFrame#navigation {
+    background-color: #F5F5F7;
+    border: none;
+    border-right: 1px solid #D1D1D6;
+}
+
+/* Bibliothèque musicale */
+QFrame#bibliotheque {
+    background-color: #FFFFFF;
+    border: none;
+}
+
+/* Panneau des métadonnées */
+QFrame#metadonnees {
+    background-color: #FAFAFA;
+    border: none;
+    border-left: 1px solid #D1D1D6;
+}
+
+/* Lecteur audio */
+QFrame#lecteur {
+    background-color: #F3F3F5;
+    border: none;
+    border-top: 1px solid #D1D1D6;
+}
+
+/* Libellés */
+QLabel {
+    background-color: transparent;
+}
+
+/* Titres principaux */
+QLabel#titrePrincipal {
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* Boutons */
+QPushButton {
+    background-color: #E8E8ED;
+    color: #202024;
+    border: 1px solid #767680;
+    border-radius: 6px;
+    padding: 8px 16px;
+    min-height: 24px;
+}
+
+QPushButton:hover {
+    background-color: #DCDCE2;
+}
+
+QPushButton:pressed {
+    background-color: #CFCFD6;
+}
+
+/* Boutons principaux */
+QPushButton#boutonPrincipal {
+    background-color: #BD244B;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+QPushButton#boutonPrincipal:hover {
+    background-color: #A51E41;
+}
+
+/* Champs de saisie */
+QLineEdit {
+    background-color: #F5F5F7;
+    border: 1px solid #767680;
+    border-radius: 6px;
+    padding: 8px;
+    selection-background-color: #BD244B;
+    selection-color: #FFFFFF;
+}
+
+/* Navigation au clavier */
+QPushButton:focus,
+QLineEdit:focus,
+QComboBox:focus,
+QTableWidget:focus,
+QListWidget:focus {
+    border: 2px solid #005FCC;
+}
+
+/* Séparateurs redimensionnables */
+QSplitter::handle {
+    background-color: #D1D1D6;
+    width: 5px;
+}
+
+QSplitter::handle:hover {
+    background-color: #BD244B;
+}
+
+
+/* Titre de l'application */
+QLabel#titreApplication {
+    color: #BD244B;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+/* Titres des sections */
+QLabel#titreSection {
+    color: #62626B;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px;
+}
+
+/* Boutons de navigation */
+QPushButton#boutonNavigation {
+    background-color: transparent;
+    color: #202024;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    text-align: left;
+    padding: 7px 10px;
+    min-height: 24px;
+}
+
+QPushButton#boutonNavigation:hover {
+    background-color: #E5E5EA;
+}
+
+QPushButton#boutonNavigation:checked {
+    background-color: #F8DCE4;
+    color: #A71940;
+    font-weight: bold;
+    border-left: 3px solid #BD244B;
+}
+
+QPushButton#boutonNavigation:focus {
+    border: 2px solid #005FCC;
+}
+
+
+/* Compteur de morceaux */
+QLabel#compteurMorceaux {
+    color: #62626B;
+    font-size: 13px;
+}
+
+/* Tableau des morceaux */
+QTableWidget {
+    background-color: #FFFFFF;
+    alternate-background-color: #F5F5F7;
+    color: #202024;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    selection-background-color: #F8DCE4;
+    selection-color: #202024;
+}
+
+QTableWidget::item {
+    padding: 8px;
+}
+
+QTableWidget::item:selected {
+    background-color: #F8DCE4;
+    color: #202024;
+    font-weight: bold;
+}
+
+QTableWidget::item:focus {
+    border: 1px solid #005FCC;
+}
+
+/* En-têtes du tableau */
+QHeaderView::section {
+    background-color: #FFFFFF;
+    color: #62626B;
+    border: none;
+    border-bottom: 1px solid #D1D1D6;
+    padding: 10px;
+    font-weight: bold;
+}

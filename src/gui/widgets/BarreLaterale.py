@@ -1,0 +1,191 @@
+"""
+Module : BarreLaterale.py
+
+Description :
+    Ce module définit la classe BarreLaterale, qui représente
+    le panneau de navigation de l'interface graphique.
+
+    Elle permet de sélectionner une catégorie musicale,
+    de rechercher des morceaux, de demander la création
+    d'une playlist et de changer le thème graphique.
+
+Historique des versions :
+    - 1.0 : Création de la barre latérale de navigation.
+
+Auteur : Nassim BERRANDOU
+Version : 1.0
+"""
+
+# Importation des modules
+from PyQt5.QtCore import pyqtSignal
+from PyQt5.QtWidgets import (
+    QButtonGroup,
+    QFrame,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+)
+
+
+class BarreLaterale(QFrame):
+    """
+    Représente la barre latérale de navigation d'AudioMetaTool.
+
+    Attributs de classe :
+        categorie_selectionnee (pyqtSignal) : Signal de navigation.
+        recherche_modifiee (pyqtSignal) : Signal de recherche.
+        playlist_demandee (pyqtSignal) : Signal de création de playlist.
+        theme_demande (pyqtSignal) : Signal de changement de thème.
+
+    Attributs d'instance :
+        _disposition (QVBoxLayout) : Disposition de la barre latérale.
+        _recherche (QLineEdit) : Champ de recherche.
+        _groupe_navigation (QButtonGroup) : Groupe des boutons.
+        _bouton_theme (QPushButton) : Bouton de changement de thème.
+    """
+
+    # Déclaration des signaux
+    categorie_selectionnee = pyqtSignal(str)
+    recherche_modifiee = pyqtSignal(str)
+    playlist_demandee = pyqtSignal()
+    theme_demande = pyqtSignal()
+
+    def __init__(self) -> None:
+        """
+        Initialise la barre latérale de navigation.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        super().__init__()
+
+        # Configuration du panneau
+        self.setObjectName("navigation")
+        self.setAccessibleName("Barre latérale de navigation")
+        self.setMinimumWidth(200)
+
+        # Création de la disposition principale
+        self._disposition = QVBoxLayout(self)
+        self._disposition.setContentsMargins(12, 16, 12, 16)
+        self._disposition.setSpacing(6)
+
+        # Création du groupe de navigation
+        self._groupe_navigation = QButtonGroup(self)
+        self._groupe_navigation.setExclusive(True)
+
+        # Création des composants graphiques
+        self._initialiser_interface()
+
+    def _initialiser_interface(self) -> None:
+        """
+        Initialise les composants de la barre latérale.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        # Création du titre de l'application
+        titre = QLabel("AudioMetaTool")
+        titre.setObjectName("titreApplication")
+
+        self._disposition.addWidget(titre)
+        self._disposition.addSpacing(10)
+
+        # Création du champ de recherche
+        self._recherche = QLineEdit()
+        self._recherche.setPlaceholderText("Rechercher...")
+        self._recherche.setAccessibleName("Rechercher des morceaux")
+        self._recherche.setClearButtonEnabled(True)
+
+        self._recherche.textChanged.connect(self.recherche_modifiee.emit)
+
+        self._disposition.addWidget(self._recherche)
+        self._disposition.addSpacing(16)
+
+        # Création de la section bibliothèque
+        self._ajouter_section("BIBLIOTHÈQUE")
+
+        categories = (
+            "Morceaux",
+            "Albums",
+            "Artistes",
+            "Genres",
+        )
+
+        for categorie in categories:
+            bouton = self._creer_bouton_navigation(categorie)
+
+            if categorie == "Morceaux":
+                bouton.setChecked(True)
+
+        self._disposition.addSpacing(16)
+
+        # Création de la section playlists
+        self._ajouter_section("PLAYLISTS")
+
+        bouton_playlist = QPushButton("+ Nouvelle playlist")
+        bouton_playlist.setObjectName("boutonNavigation")
+        bouton_playlist.setAccessibleName("Créer une playlist")
+
+        bouton_playlist.clicked.connect(self.playlist_demandee.emit)
+
+        self._disposition.addWidget(bouton_playlist)
+
+        # Ajout d'un espace extensible
+        self._disposition.addStretch()
+
+        # Création du bouton de changement de thème
+        self._bouton_theme = QPushButton("Thème clair")
+        self._bouton_theme.setAccessibleName("Activer le thème clair")
+
+        self._bouton_theme.clicked.connect(self.theme_demande.emit)
+
+        self._disposition.addWidget(self._bouton_theme)
+
+    def _ajouter_section(self, nom: str) -> None:
+        """
+        Ajoute un titre de section à la barre latérale.
+
+        :param nom: Nom de la section.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        titre = QLabel(nom)
+        titre.setObjectName("titreSection")
+
+        self._disposition.addWidget(titre)
+
+    def _creer_bouton_navigation(self, categorie: str) -> QPushButton:
+        """
+        Crée un bouton de sélection d'une catégorie musicale.
+
+        :param categorie: Nom de la catégorie musicale.
+        :return: Bouton de navigation créé.
+        """
+        bouton = QPushButton(categorie)
+        bouton.setObjectName("boutonNavigation")
+        bouton.setAccessibleName(categorie)
+        bouton.setCheckable(True)
+
+        # Ajout du bouton au groupe de navigation
+        self._groupe_navigation.addButton(bouton)
+
+        # Émission du signal de sélection
+        bouton.clicked.connect(
+            lambda checked: self.categorie_selectionnee.emit(categorie)
+        )
+
+        self._disposition.addWidget(bouton)
+
+        return bouton
+
+    def actualiser_theme(self, theme: str) -> None:
+        """
+        Actualise le bouton de changement de thème.
+
+        :param theme: Nom du thème actuellement utilisé.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        if theme == "sombre":
+            self._bouton_theme.setText("Thème clair")
+            self._bouton_theme.setAccessibleName("Activer le thème clair")
+        else:
+            self._bouton_theme.setText("Thème sombre")
+            self._bouton_theme.setAccessibleName("Activer le thème sombre")
