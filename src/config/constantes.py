@@ -2,79 +2,98 @@
 Module : constantes.py
 
 Description : Ce module centralise les constantes utilisées dans le projet
-              AudioMetaTool, notamment les extensions des fichiers audio
-              pris en charge et les dossiers utilisés pour les tests.
+              AudioMetaTool, notamment les extensions des fichiers audio,
+              les dossiers de test, les paramètres du lecteur audio
+              et les adresses des services API externes.
 
               Il fournit également une fonction utilitaire permettant de
-              localiser le dossier de musique de test, avec un fallback
-              automatique sur les fichiers versionnés.
+              localiser le dossier de musique de test.
 
 Historique des versions :
     - 1.0 : Création du module et définition des constantes initiales.
     - 1.1 : Ajout des constantes de dossiers de musique et de la fonction
-            trouver_dossier_musique() pour centraliser la résolution des
-            chemins
-    - 1.2 : Suppression de la constante FICHIERS_AUDIO (devenue inutile suite à
-        la sélection dynamique des fichiers dans test_lecteur_audio) et
-        ajout des constantes NOM_PLAYLIST_DEFAUT, NOM_PLAYLIST_TEST_AVANCEMENT
-        et TIMEOUT_ARRET_AUDIO
+            trouver_dossier_musique().
+    - 1.2 : Suppression de la constante FICHIERS_AUDIO et ajout des
+            constantes NOM_PLAYLIST_DEFAUT, NOM_PLAYLIST_TEST_AVANCEMENT
+            et TIMEOUT_ARRET_AUDIO.
+    - 1.3 : Ajout des constantes utilisées par les services API externes
+            MusicBrainz, Cover Art Archive et LRCLIB.
 
-Auteurs : Alexandre BURIN, Nassim BERRANDOU
-Version : 1.2
+Auteurs : Alexandre BURIN, Nassim BERRANDOU, Ammari Menaouer
+Version : 1.3
 """
 
 # Importation des modules
 from pathlib import Path
 
+
 # Formats audio disponibles
-EXTENSIONS_AUTORISES: tuple[str, str] = (".mp3", ".flac")
+EXTENSIONS_AUTORISEES: tuple[str, str] = (".mp3", ".flac")
 
-# Dossier de musique de test à utiliser uniquement pour les tests (non versionné)
-DOSSIER_MUSIQUE_TEST: Path = Path("musique_test").resolve()  # Retourne le chemin absolu
+# Dossier de musique non versionné utilisé pour les tests
+DOSSIER_MUSIQUE_TEST: Path = Path("musique_test").resolve()
 
-# Dossier de fallback à utiliser uniquement pour les tests (fichiers audio versionnés)
-DOSSIER_MUSIQUE_FALLBACK_TEST: Path = Path(".").resolve()  # Dossier src/tests_auto
+# Dossier contenant les fichiers audio de test versionnés
+DOSSIER_MUSIQUE_FALLBACK_TEST: Path = Path(".").resolve()
 
-# Fréquence de rafraichissement du lecteur audio en Hz
+# Fréquence de rafraîchissement du lecteur audio en Hz
 FREQUENCE_RAFRAICHISSEMENT: int = 10
 
-# Nom par défaut de la playlist générée (imposé par le sujet)
+# Nom par défaut de la playlist générée
 NOM_PLAYLIST_DEFAUT: str = "playlist/default_playlist.xspf"
 
-# Chemin par défaut de la playlist généré
-CHEMIN_PLAYLIST_DEFAUT: str = f"./default_playlist.xspf"
+# Chemin par défaut de la playlist générée
+CHEMIN_PLAYLIST_DEFAUT: str = "./default_playlist.xspf"
 
-# Dossier par défaut pour la lecture des fichiers pour la playlist
+# Dossier par défaut pour la lecture des fichiers audio
 DOSSIER_PLAYLIST_DEFAUT: Path = Path("./").resolve()
 
-# Nom par défaut de la playlist générée pour le point d'avancement
+# Nom de la playlist générée pour le point d'avancement
 NOM_PLAYLIST_TEST_AVANCEMENT: str = "playlist/test_demo.xspf"
 
 # Fichier pour le test des classes
 FICHIER_TEST_CLASSES: str = "csv/tests_classes.csv"
 
-# Timeout (en secondes) pour l'arrêt du thread audio
+# Délai maximal pour l'arrêt du thread audio en secondes
 TIMEOUT_ARRET_AUDIO: int = 2
 
-# Timeout (en secondes) pour la lecture audio
-TIMEOUT_LECTURE_AUDIO: float|int = 0.2
+# Délai pour la lecture audio en secondes
+TIMEOUT_LECTURE_AUDIO: float | int = 0.2
 
-# Fichier pour la description de l'interface CLI
+# Fichier contenant la description de l'interface CLI
 FICHIER_DESCRIPTION_CLI: Path = Path("./rsc/description_cli.txt")
 
-# Fichier pour les exemples de commandes
+# Fichier contenant les exemples de commandes
 FICHIER_EXEMPLE_GUI: Path = Path("./rsc/exemples_cli.txt")
+
+
+# Adresse de l'API MusicBrainz pour la recherche des albums
+URL_MUSICBRAINZ: str = "https://musicbrainz.org/ws/2/recording"
+
+# Adresse de Cover Art Archive pour la recherche des pochettes
+URL_COVER_ART: str = "https://coverartarchive.org/release"
+
+# Adresse de l'API LRCLIB pour la recherche des paroles
+URL_LRCLIB: str = "https://lrclib.net/api/get"
+
+# Délai maximal d'une requête API en secondes
+TIMEOUT_API: int = 10
+
+# Taille maximale d'une réponse API en octets (5 Mo)
+TAILLE_MAX_REPONSE_API: int = 5 * 1024 * 1024
+
 
 def trouver_dossier_musique() -> Path:
     """
     Trouve le dossier contenant les fichiers audio à utiliser.
 
     Priorité :
-        1. musique_test/ (vrais morceaux, non versionnés)
-        2. src/tests_auto/ (fichiers de test versionnés)
+        1. musique_test/ (fichiers audio non versionnés)
+        2. src/tests_auto/ (fichiers audio de test versionnés)
 
     :return: Chemin du dossier à utiliser.
     """
     if DOSSIER_MUSIQUE_TEST.is_dir():
         return DOSSIER_MUSIQUE_TEST
+
     return DOSSIER_MUSIQUE_FALLBACK_TEST
