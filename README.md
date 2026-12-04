@@ -1,161 +1,230 @@
 # AudioMetaTool
 
-Application d'extraction et d'analyse des métadonnées audio aux formats
-**MP3** et **FLAC**, et de gestion de playlists au format **XSPF**
-(XML Shareable Playlist Format).
+<img width="460" alt="Logo AudioMetaTool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
 
----
+AudioMetaTool est une application Python permettant d'extraire, de consulter et de modifier les métadonnées des fichiers audio **MP3** et **FLAC**, de gérer des playlists au format **XSPF** (XML Shareable Playlist Format) et de lire des morceaux de musique.
+
+Le logiciel propose une interface graphique (GUI) et une interface en ligne de commande (CLI), reposant sur une bibliothèque métier commune.
+
+Projet réalisé dans le cadre de la mineure Python de la L3 Informatique, année universitaire 2026–2027.
 
 ## Membres du projet
 
-| Membre | Rôles et responsabilités |
+| Membre | Contributions |
 |---|---|
-| **Nassim BERRANDOU** | Sérialisation des playlists au format XSPF ; création et gestion des playlists ; développement de l'interface graphique (GUI) ; écriture des tests |
-| **Alexandre BURIN** | Conception de la couche de données ; amélioration de l'architecture d'extraction des métadonnées grâce au patron *Builder* ; développement de l'interface en ligne de commande (CLI) ; lecture audio ; écriture des tests |
-| **Menaouer AMMARI** | Extraction des métadonnées ; exploration des dossiers ; développement de l'interface en ligne de commande (CLI) ; récupération de données complémentaires via des API externes ; recherche par métadonnée |
-
----
+| Nassim BERRANDOU | Sérialisation XSPF, création et gestion des playlists, développement du GUI, tests et documentation. |
+| Alexandre BURIN | Modèle objet, configuration, architecture d'extraction (patron Builder), CLI, lecture audio et tests. |
+| Menaouer AMMARI | Extraction des métadonnées, exploration des dossiers, CLI, recherche par métadonnée et intégration des API externes. |
 
 ## Fonctionnalités
 
-### Implémentées
+### Fonctionnalités communes
 
-- Extraction des métadonnées MP3 (ID3) et FLAC (Vorbis comments)
-  via la bibliothèque `mutagen`
-- Récupération des pochettes intégrées (APIC pour MP3, `pictures` pour FLAC)
-- Exploration récursive d'un dossier avec filtrage des extensions autorisées
-- Construction d'une playlist à partir d'un dossier exploré
-- Sérialisation d'une playlist au format XSPF valide
-  (validée sur https://validator.xspf.org/)
-- Lecture audio via `pygame` (avec threading)
-- Tests automatiques 
+- Extraction des métadonnées ID3 (MP3) et Vorbis Comment (FLAC).
+- Exploration récursive des dossiers et contrôle des extensions et des types MIME.
+- Consultation et modification des métadonnées avec sauvegarde dans les fichiers audio.
+- Création et exportation de playlists XSPF, dont `default_playlist.xspf`.
+- Lecture de morceaux et de playlists enregistrées.
+- Recherche des informations d'un album et des paroles disponibles pour ses morceaux.
 
-###  Prévues pour le rendu final
+### Interface graphique
 
-- Interface en ligne de commande (CLI) avec `argparse`
-- Interface graphique (GUI) avec `pyQt`
-- Modification et sauvegarde des tags
-- Recherche d'informations via API web (paroles, infos album)
-- Téléchargement automatique des pochettes manquantes
+- Bibliothèque musicale avec recherche, miniatures et consultation des chemins des fichiers.
+- Création de playlists personnalisées par glisser-déposer et réouverture des fichiers XSPF.
+- Affichage et sauvegarde des pochettes intégrées.
+- Recherche des pochettes manquantes sur Internet, aperçu et validation avant sauvegarde.
+- Lecteur audio intégré : lecture, pause, précédent, suivant, volume et progression.
+- Thèmes clair et sombre, navigation au clavier et libellés accessibles.
 
----
+## Installation
 
-## Prérequis
+### Prérequis
 
-- **Python 3.11** ou supérieur
-- Les dépendances suivantes (voir `requirements.txt`) :
-  - `mutagen` (extraction des métadonnées MP3/FLAC)
-  - `pygame` (lecture audio)
-  - `pandas` (lecture des fichiers CSV de test)
+- Python 3.12 recommandé (environnement de développement : Python 3.12.10).
+- pip.
+- Une sortie audio pour la lecture et une connexion Internet pour les recherches externes.
 
-Installation des dépendances :
+Depuis la racine du projet, créer un environnement virtuel :
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
 ```
 
----
+Activation sous Windows (PowerShell) :
 
-## Structure du projet
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
 
-    AudioMetaTool/
-    ├── doc/
-    │   ├── demonstration/      # Vidéo de démonstration (à venir)
-    │   ├── diaporama/          # Diaporama de soutenance (à venir)
-    │   ├── documentation/      # Documentation générée (Doxygen/Pydoc)
-    │   └── rapport/            # Rapport de projet + document de rôles
-    ├── musique_test/           # Morceaux de test locaux (non versionné)
-    ├── src/
-    │   ├── config/             # Constantes de configuration
-    │   ├── library/
-    │   │   ├── donnees/        # Modèle objet (métadonnées, pistes, playlist, pochette)
-    │   │   └── traitement/     # Extraction, exploration, sérialisation, lecture
-    │   ├── cli/                # Interface console
-    │   │   └── cli.py
-    │   ├── gui/                # Interface graphique 
-    │   └── tests_auto/         # Tests automatiques
-    ├── .gitignore
-    ├── README.md
-    └── requirements.txt
+Activation sous Linux ou macOS :
 
-## Utilisation
+```bash
+source .venv/bin/activate
+```
 
-### Lancer la démonstration (point d'avancement)
+Installer les dépendances :
 
-    python -m src.tests_auto.test_demo_avancement
+```bash
+python -m pip install -r requirements.txt
+```
 
-Vérifie la chaîne complète : exploration → extraction → playlist → XSPF.
+| Bibliothèque | Utilisation |
+|---|---|
+| mutagen | Extraction et modification des métadonnées audio |
+| pygame | Lecture audio |
+| pandas | Exploitation des données CSV de test |
+| PyQt5 | Interface graphique |
+| PyQt5-sip | Liaison entre Python et Qt |
 
-### Générer une playlist XSPF à partir d'un dossier
+Les versions des dépendances sont fixées dans `requirements.txt`. Toutes les commandes suivantes sont à exécuter depuis la racine du projet.
 
-    python -m src.tests_auto.test_playlist_reelle
+## Utilisation du GUI
 
-Génère `default_playlist.xspf` à la racine du projet.
+```bash
+python -m src.gui.main
+```
 
-### Tester la sérialisation XSPF avec des données CSV
+1. Importer un fichier MP3/FLAC ou un dossier musical.
+2. Sélectionner un morceau pour consulter ses métadonnées et sa pochette.
+3. Lancer la lecture avec le lecteur intégré.
+4. Créer une playlist personnalisée et y déposer les morceaux souhaités, ou sélectionner la playlist par défaut issue d'un dossier importé.
+5. Enregistrer la playlist au format XSPF ou ouvrir une playlist existante.
+6. Utiliser les actions du panneau de métadonnées pour modifier les tags, enregistrer une pochette ou consulter les informations de l'album.
 
-    python -m src.tests_auto.test_serialisation_xspf
+La playlist par défaut du GUI est constituée lors de l'importation du dossier ; utiliser la commande d'enregistrement pour créer le fichier XSPF sur le disque.
 
-### Tester la lecture audio
+## Utilisation de la CLI
 
-    python -m src.tests_auto.test_lecteur_audio
+Afficher l'aide :
 
-## Tests automatiques
+```bash
+python -m src.cli.cli -h
+```
 
-Le projet inclut plusieurs tests dans `src/tests_auto/` :
+| Option | Description |
+|---|---|
+| `-h`, `--help` | Afficher l'aide |
+| `-f`, `--file` | Analyser un fichier audio |
+| `-d`, `--directory` | Explorer un dossier et générer une playlist |
+| `-o`, `--output` | Choisir le fichier XSPF de sortie (avec `-d`) |
+| `-p`, `--play` | Lire un fichier audio ou une playlist XSPF |
+| `--modifier` | Modifier les métadonnées d'un fichier audio |
+| `--tag CLE=VALEUR` | Indiquer un tag à modifier (option répétable) |
+| `--album` | Consulter les informations et les paroles d'un album |
 
-| **Fichier**                  | **Description**                             |
-|:-----------------------------|:--------------------------------------------|
-| `tests_classes.py`           | Tests unitaires des classes de données      |
-| `test_serialisation_xspf.py` | Test de sérialisation XSPF avec données CSV |
-| `test_playlist_reelle.py`    | Test avec de vrais fichiers audio           |
-| `test_extraction_metas.py`   | Test d'extraction des métadonnées           |
-| `test_lecteur_audio.py`      | Test du lecteur audio                       |
-| `test_demo_avancement.py`    | Test unifié pour le point d'avancement      |
+### Exemples
 
+Analyser un fichier :
 
-## État d'avancement
+```bash
+python -m src.cli.cli -f "musique_test/Sofiane-Pamart-Medellin.flac"
+```
 
-Au 8 novembre 2026 (point d'avancement du 13 novembre) :
+Explorer un dossier et générer `musique_test/default_playlist.xspf` :
 
-- Modèle objet complet
-- Extraction MP3/FLAC avec `mutagen`
-- Exploration récursive
-- Construction de playlist
-- Sérialisation XSPF valide
-- Lecture audio
-- Tests automatiques
-- CLI et GUI en cours de développement
+```bash
+python -m src.cli.cli -d musique_test
+```
 
-## Validation XSPF
+Choisir le nom de la playlist :
 
-Les fichiers XSPF générés sont conformes au standard officiel et ont été validés sur https://validator.xspf.org/.
+```bash
+python -m src.cli.cli -d musique_test -o ma_playlist.xspf
+```
 
-Pour valider un fichier manuellement :
+Lire un morceau ou une playlist :
 
-1. Ouvrir le fichier `.xspf` généré dans un éditeur de texte.
-2. Copier son contenu.
-3. Aller sur https://validator.xspf.org/.
-4. Coller le contenu et cliquer sur « Validate ».
+```bash
+python -m src.cli.cli -p "musique_test/Sofiane-Pamart-Medellin.flac"
+python -m src.cli.cli -p musique_test/default_playlist.xspf
+```
 
-## Auteurs
+Modifier les tags (utiliser de préférence une copie du fichier original) :
 
-Projet réalisé dans le cadre de la mineure « Python » de la L3 Informatique (2026–2027) par :
+```bash
+python -m src.cli.cli --modifier "musique_test/Sofiane-Pamart-Medellin.flac" --tag "album=PLANET" --tag "artist=Sofiane Pamart"
+```
 
-- **Nassim BERRANDOU**
-- **Alexandre BURIN**
-- **Menaouer AMMARI**
+Clés acceptées : `title`, `artist`, `album`, `genre`, `date`, `tracknumber`, `albumartist`, `composer`.
 
-## Licence
+Consulter les informations et les paroles d'un album :
 
-Projet académique — Université, 2026–2027.
+```bash
+python -m src.cli.cli --album "musique_test/Sofiane-Pamart-Medellin.flac"
+```
 
-<img width="916" height="546" alt="logo_audiometatool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
+Les actions principales sont mutuellement exclusives. La lecture en CLI peut être interrompue avec Ctrl+C.
 
-## Ressources externes
+## Architecture du projet
 
-Les icônes de l'interface graphique proviennent du projet Lucide.
+```text
+AudioMetaTool/
+├── doc/
+│   ├── demonstration/       # Vidéo de démonstration
+│   ├── diaporama/           # Support de soutenance
+│   ├── documentation/       # Documentation technique
+│   └── rapport/             # Documents du projet
+├── musique_test/            # Fichiers audio de test
+├── src/
+│   ├── config/              # Constantes de configuration
+│   ├── library/
+│   │   ├── donnees/         # Modèle objet
+│   │   ├── traitement/      # Services métier
+│   │   └── utilitaires/     # Fonctions utilitaires
+│   ├── cli/                 # Interface en ligne de commande
+│   ├── gui/
+│   │   ├── dialogues/       # Boîtes de dialogue
+│   │   ├── widgets/         # Composants graphiques
+│   │   ├── styles/          # Thèmes QSS
+│   │   └── icones/          # Icônes SVG
+│   └── tests_auto/          # Tests et données de test
+├── requirements.txt
+└── README.md
+```
 
-- Site officiel : https://lucide.dev/
-- Licences : ISC et MIT.
-- Fichier de licence : [LICENSE](src/gui/icones/LICENSE.txt)
+Le modèle objet repose notamment sur `PisteAudio`, `MetadonneesAudio`, `PochettePiste` et `PlaylistAudioXSPF`. Les classes de traitement assurent l'exploration, la construction des objets audio et playlists, la sérialisation XML, la lecture, l'édition des tags et les recherches externes. Les interfaces GUI et CLI exploitent ces services communs.
+
+## Tests
+
+Les scripts de test se trouvent dans `src/tests_auto/`. Ils peuvent être lancés individuellement depuis la racine :
+
+```bash
+python -m src.tests_auto.tests_classes
+python -m src.tests_auto.test_extraction_metas
+python -m src.tests_auto.test_serialisation_xspf
+python -m src.tests_auto.test_playlist_reelle
+python -m src.tests_auto.test_lecteur_audio
+python -m unittest src.tests_auto.test_recherche_api
+```
+
+| Script | Objet du test |
+|---|---|
+| `tests_classes.py` | Classes du modèle objet |
+| `test_extraction_metas.py` | Extraction des métadonnées |
+| `test_serialisation_xspf.py` | Sérialisation XSPF à partir de données CSV |
+| `test_playlist_reelle.py` | Construction de playlists à partir de fichiers audio |
+| `test_lecteur_audio.py` | Lecture audio |
+| `test_recherche_api.py` | Recherches API avec réponses simulées |
+
+Certains tests nécessitent les fichiers audio de test et une sortie audio fonctionnelle. Les tests de lecture peuvent nécessiter une interaction de l'utilisateur.
+
+### Validation XSPF
+
+Les playlists utilisent le standard XSPF. Pour vérifier un fichier généré, utiliser le [validateur XSPF](https://validator.xspf.org/), en y soumettant le contenu du fichier XML.
+
+Les playlists contenant des chemins absolus doivent être régénérées si les fichiers audio sont déplacés vers une autre machine.
+
+## Services et ressources externes
+
+- [MusicBrainz](https://musicbrainz.org/) : identification et informations des albums.
+- [Cover Art Archive](https://coverartarchive.org/) : récupération des pochettes.
+- [LRCLIB](https://lrclib.net/) : recherche des paroles.
+- [Lucide](https://lucide.dev/) : icônes SVG et inspiration graphique. Licences ISC et MIT : [fichier de licence](src/gui/icones/LICENSE.txt).
+
+La disponibilité et l'exhaustivité des résultats dépendent des services externes et des métadonnées des fichiers. Les paroles peuvent être indisponibles, notamment pour les morceaux instrumentaux.
+
+## Documentation et licence
+
+Les documents du projet sont organisés dans le dossier `doc/`. Les modules, classes et méthodes sont documentés dans le code source.
+
+Projet académique — L3 Informatique, 2026–2027. Les ressources et bibliothèques externes restent soumises à leurs licences respectives.
