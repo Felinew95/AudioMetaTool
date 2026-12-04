@@ -152,3 +152,10 @@ Projet académique — Université, 2026–2027.
 
 <img width="916" height="546" alt="logo_audiometatool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
 
+## Ressources externes
+
+Les icônes de l'interface graphique proviennent du projet Lucide.
+
+- Site officiel : https://lucide.dev/
+- Licences : ISC et MIT.
+- Fichier de licence : [LICENSE](src/gui/icones/LICENSE.txt)

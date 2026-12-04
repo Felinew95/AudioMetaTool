@@ -26,9 +26,8 @@ Version : 1.3
 # Importation des modules
 from pathlib import Path
 
-
 # Formats audio disponibles
-EXTENSIONS_AUTORISEES: tuple[str, str] = (".mp3", ".flac")
+EXTENSIONS_AUTORISES: tuple[str, str] = (".mp3", ".flac")
 
 # Dossier de musique non versionné utilisé pour les tests
 DOSSIER_MUSIQUE_TEST: Path = Path("musique_test").resolve()

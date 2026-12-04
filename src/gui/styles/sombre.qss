@@ -192,3 +192,140 @@ QHeaderView::section {
     padding: 10px;
     font-weight: bold;
 }
+
+/* Panneau de métadonnées */
+
+QWidget#contenuMetadonnees {
+    background-color: #242426;
+}
+
+QLabel#titrePanneau {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QLabel#pochetteAlbum {
+    background-color: #38383C;
+    color: #B5B5BF;
+    border-radius: 8px;
+}
+
+QLabel#titreMorceau {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+QLabel#artisteMorceau {
+    color: #FF91AA;
+    font-size: 15px;
+}
+
+QLabel#libelleMetadonnee {
+    color: #B5B5BF;
+}
+
+QPushButton:disabled {
+    color: #A0A0A8;
+    background-color: #303034;
+}
+
+/* Lecteur audio */
+
+QLabel#pochetteLecteur {
+    background-color: #414145;
+    color: #FF6485;
+    border-radius: 6px;
+    font-size: 24px;
+}
+
+QLabel#titreLecteur {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+QLabel#artisteLecteur {
+    color: #B5B5BF;
+}
+
+QPushButton#boutonLecture {
+    background-color: #FF6485;
+    color: #1C1C1E;
+    border-radius: 22px;
+    min-width: 44px;
+    max-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font-size: 20px;
+}
+
+QPushButton#boutonLecture:hover {
+    background-color: #FF91AA;
+}
+
+QPushButton#boutonLecture:disabled {
+    background-color: #414145;
+    color: #B5B5BF;
+}
+
+QProgressBar {
+    background-color: #505054;
+    border: none;
+    border-radius: 3px;
+    max-height: 6px;
+}
+
+QProgressBar::chunk {
+    background-color: #FF6485;
+    border-radius: 3px;
+}
+
+QSlider::groove:horizontal {
+    height: 5px;
+    background-color: #505054;
+    border-radius: 2px;
+}
+
+QSlider::handle:horizontal {
+    background-color: #FF6485;
+    width: 14px;
+    margin: -5px 0;
+    border-radius: 7px;
+}
+
+QFrame#lecteur QPushButton:disabled {
+    background-color: #303034;
+    color: #85858F;
+    border: 1px solid #414145;
+}
+
+QPushButton#boutonPrecedent,
+QPushButton#boutonSuivant {
+    background-color: transparent;
+    border: 2px solid transparent;
+    color: #F5F5F7;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 18px;
+}
+
+QPushButton#boutonPrecedent:hover,
+QPushButton#boutonSuivant:hover {
+    background-color: #414145;
+}
+
+QPushButton#boutonPrecedent:focus,
+QPushButton#boutonSuivant:focus {
+    border: 2px solid #8AB4F8;
+}
+
+QPushButton#boutonPrecedent:disabled,
+QPushButton#boutonSuivant:disabled {
+    background-color: transparent;
+    color: #767680;
+    border: 2px solid transparent;
+}
+
+QFrame#lecteur QSlider {
+    background-color: transparent;
+}

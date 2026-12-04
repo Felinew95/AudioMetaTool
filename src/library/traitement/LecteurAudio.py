@@ -19,9 +19,12 @@ Historique des versions :
             de la lecture audio dans un thread séparé.
     - 1.3 : Gestion de l'interruption par Ctrl+C (KeyboardInterrupt)
             pour arrêter proprement la lecture
+    - 1.4 : Ajout de la lecture non bloquante pour l'interface
+        graphique, du contrôle du volume et de la position
+        de lecture. Correction de la gestion de la pause.
 
 Auteurs : Menaouer Ammari, Alexandre Burin, Nassim BERRANDOU
-Version : 1.3
+Version : 1.4
 """
 
 # Importation des modules
@@ -39,6 +42,11 @@ class LecteurAudio(Thread):
     la lecture, de la reprendre et de l'arrêter à l'aide de la bibliothèque
     pygame.
 
+    Attributs d'instance :
+        _fichier (str) : Chemin du fichier audio.
+        _arrete (bool) : État d'arrêt de la lecture.
+        _en_pause (bool) : État de pause de la lecture.
+
     :pre: La bibliothèque pygame doit être installée.
     :pre: Le fichier audio doit être accessible et dans un format pris en charge.
     """
@@ -53,9 +61,46 @@ class LecteurAudio(Thread):
         super().__init__()
         self._fichier: str = fichier
         self._arrete: bool = False
+        self._en_pause: bool = False
 
         # Initialisation du mixer audio
         pygame.mixer.init()
+
+    def demarrer(self) -> None:
+        """
+        Démarre la lecture sans bloquer le programme appelant.
+        :return: Aucun retour.
+        """
+        self._arrete = False
+        self._en_pause = False
+
+        pygame.mixer.music.load(self._fichier)
+        pygame.mixer.music.play()
+
+    def est_en_lecture(self) -> bool:
+        """
+        Indique si une lecture audio est en cours.
+
+        :return: True si le morceau est en cours de lecture.
+        """
+        return pygame.mixer.music.get_busy()
+
+    def obtenir_position(self) -> float:
+        """
+        Retourne le temps de lecture écoulé en secondes.
+
+        :return: Position de lecture en secondes.
+        """
+        return max(0, pygame.mixer.music.get_pos()) / 1000
+
+    def regler_volume(self, volume: float) -> None:
+        """
+        Modifie le volume du lecteur audio.
+
+        :param volume: Volume compris entre 0 et 1.
+        :return: Aucun retour.
+        """
+        pygame.mixer.music.set_volume(max(0.0, min(1.0, volume)))
 
     def _get_fichier(self) -> str:
         """
@@ -70,6 +115,7 @@ class LecteurAudio(Thread):
         Modifie le chemin du fichier.
 
         :param fichier: Nouveau chemin du fichier.
+        :return: Aucun retour.
         """
         self._fichier = fichier
 
@@ -95,13 +141,13 @@ class LecteurAudio(Thread):
         """
         try:
             # Initialisation de la lecture
-            pygame.mixer.music.load(self._fichier)
-            pygame.mixer.music.play()
+            self.demarrer()
 
             # Lecture du fichier
             horloge = pygame.time.Clock()
-            while pygame.mixer.music.get_busy() and not self._arrete:
-                # Rafraichissement de la lecture
+            while (
+                pygame.mixer.music.get_busy() or self._en_pause
+            ) and not self._arrete:
                 horloge.tick(FREQUENCE_RAFRAICHISSEMENT)
         except KeyboardInterrupt:
             print("\nLecture interrompue.")
@@ -115,24 +161,27 @@ class LecteurAudio(Thread):
 
         :return: Aucun retour.
         """
+        self._en_pause = True
         pygame.mixer.music.pause()
 
     def reprendre(self) -> None:
         """
         Reprend la lecture du fichier audio après une mise en pause.
-
         :return: Aucun retour.
         """
+        self._en_pause = False
         pygame.mixer.music.unpause()
 
     def arreter(self) -> None:
         """
         Arrête définitivement la lecture du fichier audio en cours.
-
         :return: Aucun retour.
         """
         self._arrete = True
-        pygame.mixer.music.stop()
+        self._en_pause = False
+
+        if pygame.mixer.get_init() is not None:
+            pygame.mixer.music.stop()
 
     # Définition des propriétés
     fichier: property = property(_get_fichier, _set_fichier)

@@ -12,8 +12,10 @@ Description :
 Historique des versions :
     - 1.0 : Création de la barre latérale de navigation.
 
+    - 1.2 (04/12/2026) : Indication des playlists non sauvegardées.
+
 Auteur : Nassim BERRANDOU
-Version : 1.0
+Version : 1.2
 """
 
 # Importation des modules
@@ -26,6 +28,23 @@ from PyQt5.QtWidgets import (
     QPushButton,
     QVBoxLayout,
 )
+
+
+class BoutonPlaylist(QPushButton):
+    """Bouton de navigation acceptant le dépôt d'une piste audio."""
+    piste_deposee = pyqtSignal(str)
+
+    def dragEnterEvent(self, evenement) -> None:
+        """Accepte uniquement les pistes provenant du tableau."""
+        if evenement.mimeData().hasFormat("application/x-audiometool-piste"):
+            evenement.acceptProposedAction()
+
+    def dropEvent(self, evenement) -> None:
+        """Transmet le chemin déposé."""
+        if evenement.mimeData().hasFormat("application/x-audiometool-piste"):
+            chemin = bytes(evenement.mimeData().data("application/x-audiometool-piste")).decode("utf-8")
+            self.piste_deposee.emit(chemin)
+            evenement.acceptProposedAction()
 
 
 class BarreLaterale(QFrame):
@@ -49,6 +68,9 @@ class BarreLaterale(QFrame):
     categorie_selectionnee = pyqtSignal(str)
     recherche_modifiee = pyqtSignal(str)
     playlist_demandee = pyqtSignal()
+    ouverture_demandee = pyqtSignal()
+    playlist_selectionnee = pyqtSignal(str)
+    piste_deposee = pyqtSignal(str, str)
     theme_demande = pyqtSignal()
 
     def __init__(self) -> None:
@@ -129,6 +151,14 @@ class BarreLaterale(QFrame):
 
         self._disposition.addWidget(bouton_playlist)
 
+        bouton_ouvrir = QPushButton("Ouvrir playlist")
+        bouton_ouvrir.setObjectName("boutonNavigation")
+        bouton_ouvrir.clicked.connect(lambda: self.ouverture_demandee.emit())
+        self._disposition.addWidget(bouton_ouvrir)
+        self._boutons_playlists: dict[str, QPushButton] = {}
+        self._zone_playlists = QVBoxLayout()
+        self._disposition.addLayout(self._zone_playlists)
+
         # Ajout d'un espace extensible
         self._disposition.addStretch()
 
@@ -189,3 +219,35 @@ class BarreLaterale(QFrame):
         else:
             self._bouton_theme.setText("Thème sombre")
             self._bouton_theme.setAccessibleName("Activer le thème sombre")
+
+    def ajouter_playlist(self, nom: str) -> None:
+        """Ajoute un bouton de playlist s'il n'existe pas déjà."""
+        if nom in self._boutons_playlists:
+            return
+        bouton = BoutonPlaylist(nom)
+        bouton.setObjectName("boutonNavigation")
+        bouton.setAccessibleName(f"Playlist {nom}")
+        bouton.setCheckable(True)
+        bouton.setAcceptDrops(True)
+        bouton.clicked.connect(lambda: self.playlist_selectionnee.emit(nom))
+        bouton.piste_deposee.connect(lambda chemin: self.piste_deposee.emit(nom, chemin))
+        self._groupe_navigation.addButton(bouton)
+        self._zone_playlists.addWidget(bouton)
+        self._boutons_playlists[nom] = bouton
+
+    def selectionner_playlist(self, nom: str) -> None:
+        """Indique visuellement la playlist sélectionnée."""
+        self._boutons_playlists[nom].setChecked(True)
+
+    def indiquer_modification(self, nom: str, modifiee: bool) -> None:
+        """Indique si une playlist contient des modifications non sauvegardées.
+
+        :param nom: Nom de la playlist.
+        :param modifiee: État des modifications.
+        :return: Aucun retour.
+        """
+        bouton = self._boutons_playlists[nom]
+        bouton.setText(nom + (" *" if modifiee else ""))
+        etat = "non sauvegardée" if modifiee else "sauvegardée"
+        bouton.setAccessibleName(f"Playlist {nom}, {etat}")
+        bouton.setToolTip(f"Playlist {etat}")

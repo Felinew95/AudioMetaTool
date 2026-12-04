@@ -11,13 +11,18 @@ Description :
 Historique des versions :
     - 1.0 : Création du tableau, importation des fichiers
             audio et recherche des morceaux.
+    - 1.1 (04/12/2026) : Génération et export des playlists XSPF.
+
+    - 1.3 (04/12/2026) : Sauvegarde manuelle et nom de fichier adapté.
 
 Auteur : Nassim BERRANDOU
-Version : 1.0
+Version : 1.3
 """
 
 # Importation des modules
 from pathlib import Path
+from PyQt5.QtCore import QMimeData
+from PyQt5.QtGui import QDrag
 from typing import cast
 
 from mutagen import MutagenError
@@ -37,8 +42,26 @@ from PyQt5.QtWidgets import (
 )
 
 from src.library.donnees.PisteAudio import PisteAudio
+from src.library.donnees.PlaylistAudioXSPF import PlaylistAudioXSPF
+from src.library.traitement.SerialiseurXSPF import SerialiseurXSPF
 from src.library.traitement.ExplorateurAudio import ExplorateurAudio
 from src.library.traitement.PisteAudioBuilder import PisteAudioBuilder
+
+
+class TableauGlissable(QTableWidget):
+    """Tableau permettant de glisser une piste vers une playlist."""
+
+    def startDrag(self, supportedActions) -> None:
+        """Transmet le chemin de la piste sélectionnée."""
+        cellule = self.item(self.currentRow(), 0)
+        if cellule is None:
+            return
+        piste = cellule.data(Qt.ItemDataRole.UserRole)
+        donnees = QMimeData()
+        donnees.setData("application/x-audiometool-piste", str(piste.chemin_fichier).encode("utf-8"))
+        glissement = QDrag(self)
+        glissement.setMimeData(donnees)
+        glissement.exec_(Qt.DropAction.CopyAction)
 
 
 class TableauMorceaux(QFrame):
@@ -59,6 +82,8 @@ class TableauMorceaux(QFrame):
     """
 
     # Déclaration des signaux
+    dossier_importe = pyqtSignal(object, object)
+    playlist_exportee = pyqtSignal(str, object, object)
     piste_selectionnee = pyqtSignal(object)
     lecture_demandee = pyqtSignal(object)
 
@@ -77,6 +102,8 @@ class TableauMorceaux(QFrame):
         # Initialisation des données
         self._pistes: list[PisteAudio] = []
         self._recherche: str = ""
+        self._playlist: list[PisteAudio] | None = None
+        self._destination: Path | None = None
 
         # Création de la disposition principale
         self._disposition = QVBoxLayout(self)
@@ -117,12 +144,18 @@ class TableauMorceaux(QFrame):
 
         actions.addWidget(bouton_fichiers)
         actions.addWidget(bouton_dossier)
+        bouton_export = QPushButton("Enregistrer XSPF")
+        bouton_export.setAccessibleName("Enregistrer les pistes au format XSPF")
+        bouton_export.clicked.connect(self.enregistrer_playlist)
+        actions.addWidget(bouton_export)
         actions.addStretch()
 
         self._disposition.addLayout(actions)
 
         # Création du tableau
-        self._tableau = QTableWidget()
+        self._tableau = TableauGlissable()
+        self._tableau.setDragEnabled(True)
+        self._tableau.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
         self._tableau.setAccessibleName("Liste des morceaux")
         self._tableau.setColumnCount(4)
 
@@ -209,6 +242,81 @@ class TableauMorceaux(QFrame):
 
         self._ajouter_pistes(fichiers)
 
+        # La playlist par défaut contient uniquement les pistes du dossier.
+        chemins = {Path(fichier).resolve() for fichier in fichiers}
+        pistes = [
+            piste for piste in self._pistes
+            if Path(piste.chemin_fichier).resolve() in chemins
+        ]
+        if pistes:
+            self.dossier_importe.emit(pistes, Path(dossier) / "default_playlist.xspf")
+
+    def _enregistrer_playlist(
+        self, pistes: list[PisteAudio], destination: Path
+    ) -> None:
+        """
+        Construit et sérialise une playlist avec les composants métier.
+
+        :param pistes: Pistes à enregistrer, dans leur ordre actuel.
+        :param destination: Chemin du fichier XSPF.
+        :return: None. Aucune valeur n'est retournée.
+        """
+        try:
+            playlist = PlaylistAudioXSPF(self._titre.text() if self._playlist is not None else destination.stem, str(destination))
+            for piste in pistes:
+                playlist.ajouter_piste(piste)
+            SerialiseurXSPF().serialiser(playlist, destination)
+        except (OSError, ValueError) as erreur:
+            QMessageBox.warning(self, "Erreur XSPF", str(erreur))
+            return
+
+        self.playlist_exportee.emit(playlist.nom, pistes.copy(), destination)
+        QMessageBox.information(
+            self, "Playlist enregistrée",
+            f"{len(pistes)} morceau(x) enregistré(s) dans :\n{destination}",
+        )
+
+    def enregistrer_playlist(self) -> None:
+        """
+        Enregistre les pistes affichées dans un fichier XSPF.
+
+        :return: None. Aucune valeur n'est retournée.
+        """
+        pistes = self.obtenir_pistes()
+        if not pistes:
+            QMessageBox.information(
+                self, "Bibliothèque vide", "Importez d'abord des morceaux."
+            )
+            return
+
+        nom = self._titre.text() if self._playlist is not None else "bibliotheque"
+        for caractere in '<>:"/\\|?*':
+            nom = nom.replace(caractere, "_")
+        nom = nom.strip().rstrip(".") or "playlist"
+        if not nom.lower().endswith(".xspf"):
+            nom += ".xspf"
+        fichier, _ = QFileDialog.getSaveFileName(
+            self, "Enregistrer la playlist", str(self._destination or Path(nom)),
+            "Playlists XSPF (*.xspf)",
+            options=QFileDialog.Option.DontConfirmOverwrite,
+        )
+        if not fichier:
+            return
+
+        destination = Path(fichier)
+        if destination.suffix.lower() != ".xspf":
+            destination = Path(str(destination) + ".xspf")
+        if destination.exists():
+            reponse = QMessageBox.question(
+                self, "Playlist existante",
+                f"Remplacer {destination.name} ?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if reponse != QMessageBox.StandardButton.Yes:
+                return
+        self._enregistrer_playlist(pistes, destination)
+
     def _ajouter_pistes(self, fichiers: list[str]) -> None:
         """
         Construit les pistes et les ajoute à la bibliothèque.
@@ -261,7 +369,7 @@ class TableauMorceaux(QFrame):
         """
         self._tableau.setRowCount(0)
 
-        for piste in self._pistes:
+        for piste in self.obtenir_pistes():
             metas = piste.metadonnees
 
             # Recherche dans les métadonnées
@@ -321,7 +429,10 @@ class TableauMorceaux(QFrame):
         :param categorie: Nom de la catégorie sélectionnée.
         :return: None. Aucune valeur n'est retournée.
         """
+        self._playlist = None
+        self._destination = None
         self._titre.setText(categorie)
+        self._actualiser_tableau()
 
     def _selectionner_piste(self) -> None:
         """
@@ -366,3 +477,28 @@ class TableauMorceaux(QFrame):
         minutes, secondes = divmod(int(duree), 60)
 
         return f"{minutes:02d}:{secondes:02d}"
+
+    def obtenir_pistes(self) -> list[PisteAudio]:
+        """
+        Retourne les pistes de la bibliothèque musicale.
+
+        :return: Copie de la liste des pistes importées.
+        """
+        return (self._pistes if self._playlist is None else self._playlist).copy()
+
+    def afficher_playlist(self, nom: str, pistes: list[PisteAudio], destination: Path | None = None) -> None:
+        """Affiche les pistes de la playlist et mémorise sa destination."""
+        self._playlist = pistes
+        self._destination = destination
+        self._titre.setText(nom)
+        self._actualiser_tableau()
+
+    def obtenir_bibliotheque(self) -> list[PisteAudio]:
+        """Retourne toutes les pistes importées, indépendamment de la vue."""
+        return self._pistes.copy()
+
+    def importer_chemins(self, chemins: list[str]) -> list[PisteAudio]:
+        """Importe les chemins et retourne les pistes disponibles dans leur ordre."""
+        self._ajouter_pistes(chemins)
+        index = {Path(p.chemin_fichier).resolve(): p for p in self._pistes}
+        return [index[Path(c).resolve()] for c in chemins if Path(c).resolve() in index]
