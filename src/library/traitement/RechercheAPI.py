@@ -12,7 +12,7 @@ Historique des versions :
       la durée du morceau (Berrandou Nassim).
 
 Auteurs : Ammari Menaouer, Berrandou Nassim
-Version : 1.1
+Version : 1.2
 """
 
 # Importation des modules
@@ -20,6 +20,7 @@ import json
 from http.client import HTTPException
 from time import sleep
 from urllib.parse import urlencode
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from uuid import UUID
 
@@ -61,24 +62,26 @@ class RechercheAPI:
         :param accept: Type de contenu attendu.
         :return: Données et type MIME de la réponse, ou None.
         """
-        if url.startswith(URL_MUSICBRAINZ):
-            sleep(1)
-
-        try:
-            requete = Request(
-                url, headers={"User-Agent": self._agent, "Accept": accept}
-            )
-
-            with urlopen(requete, timeout=TIMEOUT_API) as reponse:
-                donnees = reponse.read(TAILLE_MAX_REPONSE_API + 1)
-
-                if len(donnees) > TAILLE_MAX_REPONSE_API:
+        for tentative in range(2):
+            if url.startswith("https://musicbrainz.org/ws/2/"):
+                sleep(1.1)
+            try:
+                requete = Request(url, headers={"User-Agent": self._agent, "Accept": accept})
+                with urlopen(requete, timeout=TIMEOUT_API) as reponse:
+                    donnees = reponse.read(TAILLE_MAX_REPONSE_API + 1)
+                    if len(donnees) > TAILLE_MAX_REPONSE_API:
+                        return None
+                    return donnees, reponse.headers.get_content_type()
+            except HTTPError as erreur:
+                if erreur.code not in (429, 500, 502, 503, 504):
                     return None
-
-                return donnees, reponse.headers.get_content_type()
-
-        except (OSError, ValueError, HTTPException):
-            return None
+            except (OSError, HTTPException):
+                pass
+            except ValueError:
+                return None
+            if tentative == 0:
+                sleep(2)
+        return None
 
     def _requete_json(self, url: str, parametres: dict) -> dict | None:
         """
@@ -131,7 +134,7 @@ class RechercheAPI:
 
         recherche = f'recording:"{titre}" AND artist:"{artiste}"'
 
-        parametres = {"query": recherche, "fmt": "json", "limit": 20}
+        parametres = {"query": recherche, "fmt": "json", "limit": 10}
 
         donnees = self._requete_json(URL_MUSICBRAINZ, parametres)
 
@@ -242,9 +245,9 @@ class RechercheAPI:
         if not self._connue(artiste):
             return None
 
-        recherche = f'release:{nom_album} AND artist:"{artiste}"'
+        recherche = f'release:"{nom_album}" AND artist:"{artiste}"'
 
-        parametres = {"query": recherche, "fmt": "json", "limit": 20}
+        parametres = {"query": recherche, "fmt": "json", "limit": 10}
 
         donnees = self._requete_json("https://musicbrainz.org/ws/2/release", parametres)
 
@@ -281,6 +284,58 @@ class RechercheAPI:
             }
 
         return None
+
+
+    def obtenir_album_complet(self, metadonnees: MetadonneesAudio) -> dict | None:
+        """Retourne les détails et pistes de l’album, sans les paroles."""
+        album = self.rechercher_album_direct(metadonnees)
+        if not album:
+            album = self.rechercher_album(metadonnees)
+        if not album:
+            return None
+        identifiant = str(UUID(album["id_album"]))
+        details = self._requete_json(
+            f"https://musicbrainz.org/ws/2/release/{identifiant}",
+            {
+                "inc": "recordings+artist-credits+labels",
+                "fmt": "json",
+            },
+        )
+
+        if not details:
+            details = self._requete_json(
+                f"https://musicbrainz.org/ws/2/release/{identifiant}",
+                {
+                    "inc": "recordings+artist-credits",
+                    "fmt": "json",
+                },
+            )
+        if not details:
+            return None
+        pistes = []
+        for disque in details.get("media", []):
+            for piste in disque.get("tracks", []):
+                enregistrement = piste.get("recording", {})
+                credits = (
+                    piste.get("artist-credit")
+                    or enregistrement.get("artist-credit")
+                    or []
+                )
+                artiste = "".join(
+                    a.get("name", "") + a.get("joinphrase", "") for a in credits
+                )
+                duree = piste.get("length") or enregistrement.get("length") or 0
+                pistes.append(
+                    {
+                        "titre": piste.get("title")
+                        or enregistrement.get("title")
+                        or "Inconnu",
+                        "artiste": artiste or album["artiste"],
+                        "duree": duree / 1000,
+                        "numero": f'{disque.get("position", 1)}.{piste.get("number", "?")}',
+                    }
+                )
+        return {"album": album, "details": details, "pistes": pistes}
 
     def rechercher_pochette(self, id_album: str) -> PochettePiste | None:
         """

@@ -1,10 +1,9 @@
 """Module : DialogueAlbum.py
 Description : Consultation asynchrone des informations et paroles d'un album.
 Auteur : Nassim BERRANDOU
-Version : 1.0 (04/12/2026)
+Version : 1.1 (04/12/2026)
 """
 
-from uuid import UUID
 
 from PyQt5.QtCore import QThread, Qt, pyqtSignal
 from PyQt5.QtWidgets import (
@@ -40,55 +39,11 @@ class RechercheAlbum(QThread):
         """Récupère les détails de l'édition et les paroles de chaque piste."""
         try:
             api = RechercheAPI()
-            album = api.rechercher_album_direct(self._metadonnees)
-            if not album:
-                album = api.rechercher_album(self._metadonnees)
-            if not album:
+            resultat = api.obtenir_album_complet(self._metadonnees)
+            if resultat is None:
                 self.etat.emit("Album introuvable ou service indisponible.")
                 return
-            identifiant = str(UUID(album["id_album"]))
-            details = api._requete_json(
-                f"https://musicbrainz.org/ws/2/release/{identifiant}",
-                {
-                    "inc": "recordings+artist-credits+labels",
-                    "fmt": "json",
-                },
-            )
-
-            if not details:
-                details = api._requete_json(
-                    f"https://musicbrainz.org/ws/2/release/{identifiant}",
-                    {
-                        "inc": "recordings+artist-credits",
-                        "fmt": "json",
-                    },
-                )
-            if not details:
-                self.etat.emit("Informations détaillées indisponibles.")
-                return
-            pistes = []
-            for disque in details.get("media", []):
-                for piste in disque.get("tracks", []):
-                    enregistrement = piste.get("recording", {})
-                    credits = (
-                        piste.get("artist-credit")
-                        or enregistrement.get("artist-credit")
-                        or []
-                    )
-                    artiste = "".join(
-                        a.get("name", "") + a.get("joinphrase", "") for a in credits
-                    )
-                    duree = piste.get("length") or enregistrement.get("length") or 0
-                    pistes.append(
-                        {
-                            "titre": piste.get("title")
-                            or enregistrement.get("title")
-                            or "Inconnu",
-                            "artiste": artiste or album["artiste"],
-                            "duree": duree / 1000,
-                            "numero": f'{disque.get("position", 1)}.{piste.get("number", "?")}',
-                        }
-                    )
+            album, details, pistes = resultat["album"], resultat["details"], resultat["pistes"]
             self.album_trouve.emit(
                 {"album": album, "details": details, "pistes": pistes}
             )

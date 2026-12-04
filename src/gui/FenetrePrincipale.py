@@ -32,8 +32,10 @@ Historique des versions :
     - 1.8 (04/12/2026) : Synchronisation des métadonnées modifiées.
     - 1.9 (04/12/2026) : Synchronisation des pochettes récupérées.
 
+    - 1.10 (04/12/2026) : Finitions visuelles.
+
 Auteur : Nassim BERRANDOU
-Version : 1.9
+Version : 1.10
 """
 
 # Importation des modules
@@ -171,7 +173,7 @@ class FenetrePrincipale(QMainWindow):
         separateur.addWidget(self._panneau_metadonnees)
 
         # Configuration du redimensionnement
-        separateur.setSizes([220, 760, 300])
+        separateur.setSizes([245, 705, 330])
         separateur.setChildrenCollapsible(False)
         separateur.setStretchFactor(1, 1)
 

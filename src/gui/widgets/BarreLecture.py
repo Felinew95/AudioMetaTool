@@ -16,8 +16,10 @@ Historique des versions :
     - 1.3 (04/12/2026) : Actualisation des métadonnées du lecteur.
     - 1.4 (04/12/2026) : Actualisation des pochettes du lecteur.
 
+    - 1.5 (04/12/2026) : Finitions visuelles.
+
 Auteur : Nassim BERRANDOU
-Version : 1.4
+Version : 1.5
 """
 
 # Importation des modules
@@ -119,11 +121,14 @@ class BarreLecture(QFrame):
 
         :return: Aucun retour.
         """
-        disposition = QVBoxLayout(self)
+        disposition = QHBoxLayout(self)
         disposition.setContentsMargins(16, 8, 16, 8)
         disposition.setSpacing(8)
 
         ligne = QHBoxLayout()
+        commandes = QHBoxLayout()
+        centre = QVBoxLayout()
+        droite = QHBoxLayout()
 
         # Informations du morceau
         self._pochette = QLabel()
@@ -175,11 +180,14 @@ class BarreLecture(QFrame):
         self._bouton_suivant.setEnabled(False)
         self._bouton_suivant.clicked.connect(lambda: self.suivant_demande.emit())
 
-        ligne.addWidget(self._bouton_precedent)
-        ligne.addWidget(self._bouton_lecture)
-        ligne.addWidget(self._bouton_suivant)
+        commandes.addStretch()
+        commandes.addWidget(self._bouton_precedent)
+        commandes.addWidget(self._bouton_lecture)
+        commandes.addWidget(self._bouton_suivant)
+        commandes.addStretch()
+        centre.addLayout(commandes)
 
-        ligne.addStretch(1)
+        droite.addStretch(1)
 
         # Icône du volume
         self._icone_volume = QLabel()
@@ -188,7 +196,7 @@ class BarreLecture(QFrame):
         self._icone_volume.setAccessibleName("Volume")
         self._icone_volume.setToolTip("Volume sonore")
 
-        ligne.addWidget(self._icone_volume)
+        droite.addWidget(self._icone_volume)
 
         # Contrôle du volume
         volume = QSlider(Qt.Orientation.Horizontal)
@@ -198,8 +206,7 @@ class BarreLecture(QFrame):
         volume.setAccessibleName("Volume sonore")
         volume.valueChanged.connect(self._modifier_volume)
 
-        ligne.addWidget(volume)
-        disposition.addLayout(ligne)
+        droite.addWidget(volume)
 
         # Barre de progression
         ligne_progression = QHBoxLayout()
@@ -217,7 +224,10 @@ class BarreLecture(QFrame):
         ligne_progression.addWidget(self._progression, 1)
         ligne_progression.addWidget(self._temps_total)
 
-        disposition.addLayout(ligne_progression)
+        centre.addLayout(ligne_progression)
+        disposition.addLayout(ligne, 1)
+        disposition.addLayout(centre, 2)
+        disposition.addLayout(droite, 1)
 
     def _creer_pixmap(self, nom: str, couleur: str, taille: int = 24) -> QPixmap:
         """

@@ -18,14 +18,19 @@ Historique des versions :
 
     - 1.4 (04/12/2026) : Actualisation des pistes après modification.
 
+    - 1.6 (04/12/2026) : Finitions visuelles.
+
+    - 1.7 (04/12/2026) : Retouches ergonomiques et visuelles.
+
 Auteur : Nassim BERRANDOU
-Version : 1.4
+Version : 1.7
 """
 
 # Importation des modules
 from pathlib import Path
 from PyQt5.QtCore import QMimeData
-from PyQt5.QtGui import QDrag
+from PyQt5.QtGui import QDrag, QIcon, QPixmap, QPainter, QColor, QPainterPath
+from PyQt5.QtCore import QSize, QRectF
 from typing import cast
 
 from mutagen import MutagenError
@@ -160,9 +165,9 @@ class TableauMorceaux(QFrame):
         self._tableau.setDragEnabled(True)
         self._tableau.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
         self._tableau.setAccessibleName("Liste des morceaux")
-        self._tableau.setColumnCount(4)
+        self._tableau.setColumnCount(5)
 
-        self._tableau.setHorizontalHeaderLabels(["Titre", "Artiste", "Format", "Durée"])
+        self._tableau.setHorizontalHeaderLabels(["Titre", "Artiste", "Format", "Durée", "Emplacement"])
 
         self._tableau.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
 
@@ -176,15 +181,21 @@ class TableauMorceaux(QFrame):
         self._tableau.setShowGrid(False)
         entete_verticale = cast(QHeaderView, self._tableau.verticalHeader())
         entete_verticale.setVisible(False)
-        entete_verticale.setDefaultSectionSize(44)
+        entete_verticale.setDefaultSectionSize(56)
+        self._tableau.setIconSize(QSize(38, 38))
 
         # Configuration des dimensions des colonnes
         entete = cast(QHeaderView, self._tableau.horizontalHeader())
 
+        entete.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self._tableau.setWordWrap(False)
+        self._tableau.setTextElideMode(Qt.ElideRight)
         entete.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         entete.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         entete.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         entete.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+
+        entete.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
 
         # Connexion des événements du tableau
         self._tableau.itemSelectionChanged.connect(self._selectionner_piste)
@@ -371,6 +382,7 @@ class TableauMorceaux(QFrame):
         :return: None. Aucune valeur n'est retournée.
         """
         self._tableau.setRowCount(0)
+        duree_totale = 0
 
         for piste in self.obtenir_pistes():
             metas = piste.metadonnees
@@ -394,6 +406,29 @@ class TableauMorceaux(QFrame):
 
             # Création des cellules
             titre = QTableWidgetItem(metas.titre)
+            duree_totale += max(0, metas.duree)
+            image = QPixmap()
+            if piste.pochette.donnees:
+                image.loadFromData(piste.pochette.donnees)
+            if image.isNull():
+                image = QPixmap(38, 38)
+                image.fill(QColor("#52677B"))
+                peintre = QPainter(image)
+                peintre.setPen(QColor("#FFFFFF"))
+                peintre.drawText(image.rect(), Qt.AlignmentFlag.AlignCenter, "♫")
+                peintre.end()
+            miniature = QPixmap(38, 38)
+            miniature.fill(Qt.transparent)
+            peintre = QPainter(miniature)
+            peintre.setRenderHint(QPainter.Antialiasing)
+            masque = QPainterPath()
+            masque.addRoundedRect(QRectF(0, 0, 38, 38), 6, 6)
+            peintre.setClipPath(masque)
+            image = image.scaled(38, 38, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+            peintre.drawPixmap((38 - image.width()) // 2, (38 - image.height()) // 2, image)
+            peintre.end()
+            titre.setIcon(QIcon(miniature))
+            titre.setToolTip(metas.titre)
             artiste = QTableWidgetItem(metas.artiste)
 
             extension = Path(piste.chemin_fichier).suffix
@@ -408,12 +443,17 @@ class TableauMorceaux(QFrame):
             self._tableau.setItem(ligne, 1, artiste)
             self._tableau.setItem(ligne, 2, format_audio)
             self._tableau.setItem(ligne, 3, duree)
+            chemin = Path(piste.chemin_fichier)
+            emplacement = QTableWidgetItem(str(Path(chemin.parent.name) / chemin.name))
+            emplacement.setData(Qt.AccessibleTextRole, piste.chemin_fichier)
+            emplacement.setToolTip(piste.chemin_fichier)
+            self._tableau.setItem(ligne, 4, emplacement)
 
         # Actualisation du compteur
         nombre = self._tableau.rowCount()
         pluriel = "x" if nombre > 1 else ""
 
-        self._compteur.setText(f"{nombre} morceau{pluriel}")
+        self._compteur.setText(f"{nombre} morceau{pluriel} · {int(duree_totale // 60)} min")
 
     def actualiser_piste(self, piste: PisteAudio) -> None:
         """Reconstruit le tableau et restaure la sélection si visible."""

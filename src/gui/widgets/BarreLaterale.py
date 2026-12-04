@@ -15,12 +15,19 @@ Historique des versions :
     - 1.1 (04/12/2026) : Navigation et dépôt de pistes dans les playlists.
     - 1.2 (04/12/2026) : Indication des playlists non sauvegardées.
 
+    - 1.3 (04/12/2026) : Finitions visuelles.
+
+    - 1.4 (04/12/2026) : Retouches ergonomiques et visuelles.
+
 Auteur : Nassim BERRANDOU
-Version : 1.2
+Version : 1.4
 """
 
 # Importation des modules
-from PyQt5.QtCore import pyqtSignal
+from PyQt5.QtCore import pyqtSignal, QSize
+from PyQt5.QtGui import QIcon, QPixmap, QPainter, QColor
+from PyQt5.QtSvg import QSvgRenderer
+from pathlib import Path
 from PyQt5.QtWidgets import (
     QButtonGroup,
     QFrame,
@@ -97,6 +104,8 @@ class BarreLaterale(QFrame):
         self._groupe_navigation.setExclusive(True)
 
         # Création des composants graphiques
+        self._icones_navigation = {}
+        self._theme = "sombre"
         self._initialiser_interface()
 
     def _initialiser_interface(self) -> None:
@@ -106,7 +115,7 @@ class BarreLaterale(QFrame):
         :return: None. Aucune valeur n'est retournée.
         """
         # Création du titre de l'application
-        titre = QLabel("AudioMetaTool")
+        titre = QLabel("♫ AudioMetaTool")
         titre.setObjectName("titreApplication")
 
         self._disposition.addWidget(titre)
@@ -144,7 +153,8 @@ class BarreLaterale(QFrame):
         # Création de la section playlists
         self._ajouter_section("PLAYLISTS")
 
-        bouton_playlist = QPushButton("+ Nouvelle playlist")
+        bouton_playlist = QPushButton("Nouvelle playlist")
+        self._associer_icone(bouton_playlist, "plus")
         bouton_playlist.setObjectName("boutonNavigation")
         bouton_playlist.setAccessibleName("Créer une playlist")
 
@@ -153,6 +163,7 @@ class BarreLaterale(QFrame):
         self._disposition.addWidget(bouton_playlist)
 
         bouton_ouvrir = QPushButton("Ouvrir playlist")
+        self._associer_icone(bouton_ouvrir, "folder")
         bouton_ouvrir.setObjectName("boutonNavigation")
         bouton_ouvrir.clicked.connect(lambda: self.ouverture_demandee.emit())
         self._disposition.addWidget(bouton_ouvrir)
@@ -193,6 +204,7 @@ class BarreLaterale(QFrame):
         bouton = QPushButton(categorie)
         bouton.setObjectName("boutonNavigation")
         bouton.setAccessibleName(categorie)
+        self._associer_icone(bouton, {"Morceaux": "music", "Albums": "disc", "Artistes": "user", "Genres": "list"}[categorie])
         bouton.setCheckable(True)
 
         # Ajout du bouton au groupe de navigation
@@ -214,6 +226,9 @@ class BarreLaterale(QFrame):
         :param theme: Nom du thème actuellement utilisé.
         :return: None. Aucune valeur n'est retournée.
         """
+        self._theme = theme
+        for bouton, nom in self._icones_navigation.items():
+            self._appliquer_icone(bouton, nom)
         if theme == "sombre":
             self._bouton_theme.setText("Thème clair")
             self._bouton_theme.setAccessibleName("Activer le thème clair")
@@ -226,6 +241,7 @@ class BarreLaterale(QFrame):
         if nom in self._boutons_playlists:
             return
         bouton = BoutonPlaylist(nom)
+        self._associer_icone(bouton, "list-music")
         bouton.setObjectName("boutonNavigation")
         bouton.setAccessibleName(f"Playlist {nom}")
         bouton.setCheckable(True)
@@ -252,3 +268,25 @@ class BarreLaterale(QFrame):
         etat = "non sauvegardée" if modifiee else "sauvegardée"
         bouton.setAccessibleName(f"Playlist {nom}, {etat}")
         bouton.setToolTip(f"Playlist {etat}")
+
+    def _associer_icone(self, bouton: QPushButton, nom: str) -> None:
+        """Associe une icône SVG au bouton de navigation."""
+        self._icones_navigation[bouton] = nom
+        self._appliquer_icone(bouton, nom)
+
+    def _appliquer_icone(self, bouton: QPushButton, nom: str) -> None:
+        """Colore une icône selon le thème et l'état de sélection."""
+        dossier = Path(__file__).resolve().parent.parent / "icones"
+        moteur = QSvgRenderer(str(dossier / (nom + ".svg")))
+        icone = QIcon()
+        for etat, couleur in ((QIcon.Off, "#F5F5F7" if self._theme == "sombre" else "#202024"), (QIcon.On, "#FF91AA" if self._theme == "sombre" else "#A71940")):
+            image = QPixmap(20, 20)
+            image.fill(QColor(0, 0, 0, 0))
+            peintre = QPainter(image)
+            moteur.render(peintre)
+            peintre.setCompositionMode(QPainter.CompositionMode_SourceIn)
+            peintre.fillRect(image.rect(), QColor(couleur))
+            peintre.end()
+            icone.addPixmap(image, QIcon.Normal, etat)
+        bouton.setIcon(icone)
+        bouton.setIconSize(QSize(20, 20))

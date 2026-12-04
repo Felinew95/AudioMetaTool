@@ -3,13 +3,14 @@
  * Module : sombre.qss
  * Description : Feuille de style du thème sombre.
  * Auteur : Nassim BERRANDOU
- * Version : 1.0
+ * Version : 1.1
  */
 
 /* Style général */
 QWidget {
     background-color: #1C1C1E;
     color: #F5F5F7;
+    font-family: "Segoe UI", sans-serif;
     font-size: 14px;
 }
 
@@ -47,7 +48,7 @@ QLabel {
 
 /* Titres principaux */
 QLabel#titrePrincipal {
-    font-size: 26px;
+    font-size: 34px;
     font-weight: bold;
 }
 
@@ -56,7 +57,7 @@ QPushButton {
     background-color: #38383C;
     color: #F5F5F7;
     border: 1px solid #85858F;
-    border-radius: 6px;
+    border-radius: 9px;
     padding: 8px 16px;
     min-height: 24px;
 }
@@ -84,7 +85,7 @@ QPushButton#boutonPrincipal:hover {
 QLineEdit {
     background-color: #38383C;
     border: 1px solid #85858F;
-    border-radius: 6px;
+    border-radius: 9px;
     padding: 8px;
     selection-background-color: #FF6485;
     selection-color: #1C1C1E;
@@ -113,7 +114,7 @@ QSplitter::handle:hover {
 /* Titre de l'application */
 QLabel#titreApplication {
     color: #FF6485;
-    font-size: 19px;
+    font-size: 22px;
     font-weight: bold;
 }
 
@@ -130,7 +131,7 @@ QPushButton#boutonNavigation {
     background-color: transparent;
     color: #F5F5F7;
     border: 2px solid transparent;
-    border-radius: 6px;
+    border-radius: 9px;
     text-align: left;
     padding: 7px 10px;
     min-height: 24px;
@@ -164,13 +165,13 @@ QTableWidget {
     alternate-background-color: #252527;
     color: #F5F5F7;
     border: 2px solid transparent;
-    border-radius: 6px;
+    border-radius: 9px;
     selection-background-color: #482C37;
     selection-color: #FFFFFF;
 }
 
 QTableWidget::item {
-    padding: 8px;
+    padding: 6px;
 }
 
 QTableWidget::item:selected {
@@ -211,7 +212,7 @@ QLabel#pochetteAlbum {
 }
 
 QLabel#titreMorceau {
-    font-size: 20px;
+    font-size: 24px;
     font-weight: bold;
 }
 
@@ -234,7 +235,7 @@ QPushButton:disabled {
 QLabel#pochetteLecteur {
     background-color: #414145;
     color: #FF6485;
-    border-radius: 6px;
+    border-radius: 9px;
     font-size: 24px;
 }
 
@@ -292,11 +293,7 @@ QSlider::handle:horizontal {
     border-radius: 7px;
 }
 
-QFrame#lecteur QPushButton:disabled {
-    background-color: #303034;
-    color: #85858F;
-    border: 1px solid #414145;
-}
+
 
 QPushButton#boutonPrecedent,
 QPushButton#boutonSuivant {
@@ -329,3 +326,27 @@ QPushButton#boutonSuivant:disabled {
 QFrame#lecteur QSlider {
     background-color: transparent;
 }
+/* Finitions visuelles et focus clavier */
+QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 0; }
+QScrollBar::handle:vertical { background: #777780; min-height: 28px; border-radius: 5px; }
+QScrollBar::handle:horizontal { background: #777780; min-width: 28px; border-radius: 5px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QFrame#lecteur QWidget { background-color: transparent; }
+QFrame#lecteur QPushButton#boutonLecture { background-color: #FF6485; border: 2px solid transparent; border-radius: 25px; min-width: 46px; max-width: 46px; min-height: 46px; max-height: 46px; }
+QFrame#lecteur QPushButton#boutonLecture:disabled { background-color: #414145; }
+QFrame#lecteur QPushButton#boutonLecture:focus { border: 2px solid #8AB4F8; }
+QFrame#lecteur QPushButton#boutonPrecedent, QFrame#lecteur QPushButton#boutonSuivant { border: 2px solid transparent; background: transparent; }
+QFrame#lecteur QPushButton#boutonPrecedent:hover, QFrame#lecteur QPushButton#boutonSuivant:hover { background: #414145; }
+QFrame#lecteur QPushButton#boutonPrecedent:focus, QFrame#lecteur QPushButton#boutonSuivant:focus { border: 2px solid #8AB4F8; }
+QFrame#lecteur QProgressBar { background: #414145; }
+QFrame#lecteur QLabel#pochetteLecteur { background: #414145; }
+QPushButton#boutonPrincipal:focus { border: 2px solid #8AB4F8; }
+QTableWidget::item:hover:!selected { background: #2C2C2E; }
+
+/* Focus visible, limité au tableau et à la cellule active. */
+QTableWidget:focus { border: 2px solid #FF91AA; }
+QTableWidget::item:focus { border: 1px solid #FF91AA; }
+QHeaderView::section { text-align: left; }

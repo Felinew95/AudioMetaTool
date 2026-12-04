@@ -13,8 +13,12 @@ Historique des versions :
 
     - 1.3 (04/12/2026) : Consultation des albums et paroles.
 
+    - 1.4 (04/12/2026) : Finitions visuelles.
+
+    - 1.5 (04/12/2026) : Retouches ergonomiques et visuelles.
+
 Auteur : Nassim BERRANDOU
-Version : 1.3
+Version : 1.5
 """
 
 # Importation des modules
@@ -97,13 +101,13 @@ class PanneauMetadonnees(QFrame):
         contenu.setObjectName("contenuMetadonnees")
 
         disposition_contenu = QVBoxLayout(contenu)
-        disposition_contenu.setContentsMargins(0, 8, 0, 8)
-        disposition_contenu.setSpacing(12)
+        disposition_contenu.setContentsMargins(0, 8, 10, 8)
+        disposition_contenu.setSpacing(8)
 
         # Création de la zone de pochette
         self._pochette = QLabel("Aucune pochette")
         self._pochette.setObjectName("pochetteAlbum")
-        self._pochette.setFixedSize(200, 200)
+        self._pochette.setFixedSize(220, 220)
         self._pochette.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._pochette.setAccessibleName("Pochette du morceau")
 
@@ -126,7 +130,7 @@ class PanneauMetadonnees(QFrame):
 
         # Création du formulaire de métadonnées
         formulaire = QFormLayout()
-        formulaire.setSpacing(10)
+        formulaire.setSpacing(6)
         formulaire.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
 
         noms_champs = (
@@ -147,6 +151,7 @@ class PanneauMetadonnees(QFrame):
 
             valeur = QLabel("—")
             valeur.setWordWrap(True)
+            valeur.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             valeur.setAccessibleName(nom)
             valeur.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
@@ -157,11 +162,11 @@ class PanneauMetadonnees(QFrame):
 
         self._bouton_modifier = QPushButton("Modifier les métadonnées")
         self._bouton_modifier.clicked.connect(self._modifier_metadonnees)
-        disposition_contenu.addWidget(self._bouton_modifier)
+        disposition.addWidget(self._bouton_modifier)
 
         self._bouton_album = QPushButton("Informations de l'album")
         self._bouton_album.clicked.connect(self._afficher_album)
-        disposition_contenu.addWidget(self._bouton_album)
+        disposition.addWidget(self._bouton_album)
 
         # Bouton de sauvegarde de la pochette
         self._bouton_pochette = QPushButton("Enregistrer la pochette")
@@ -172,12 +177,12 @@ class PanneauMetadonnees(QFrame):
 
         self._bouton_rechercher = QPushButton("Rechercher une pochette")
         self._bouton_rechercher.clicked.connect(self._rechercher_pochette)
-        disposition_contenu.addWidget(self._bouton_rechercher)
-        disposition_contenu.addWidget(self._bouton_pochette)
+        disposition.addWidget(self._bouton_rechercher)
+        disposition.addWidget(self._bouton_pochette)
         disposition_contenu.addStretch()
 
         zone_defilement.setWidget(contenu)
-        disposition.addWidget(zone_defilement)
+        disposition.insertWidget(1, zone_defilement, 1)
 
     def afficher_piste(self, piste: PisteAudio | None) -> None:
         """

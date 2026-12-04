@@ -15,12 +15,18 @@ Historique des versions :
             et amélioration de la gestion des arguments et des commandes.
 
 Auteurs : Burin Alexandre, Ammari Menaouer
-Version : 1.2
+Version : 1.3
 """
 
 # Importation des modules
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
+import xml.etree.ElementTree as ET
+from src.library.traitement.EditeurMetadonnees import EditeurMetadonnees
+from src.library.traitement.RechercheAPI import RechercheAPI
+from src.library.donnees.MetadonneesAudio import MetadonneesAudio
 
 from argparse import ArgumentParser, Namespace, RawDescriptionHelpFormatter
 
@@ -55,9 +61,9 @@ class InterfaceCLI:
         """
         # Initialisation du parseur
         self._parser: ArgumentParser = ArgumentParser(
-            description=lire_fichier(str(FICHIER_DESCRIPTION_CLI)),
+            description=lire_fichier(str(FICHIER_DESCRIPTION_CLI)) if FICHIER_DESCRIPTION_CLI.is_file() else "AudioMetaTool : analyse et lecture audio",
             formatter_class=RawDescriptionHelpFormatter,
-            epilog = lire_fichier(str(FICHIER_EXEMPLE_GUI))
+            epilog = lire_fichier(str(FICHIER_EXEMPLE_GUI)) if FICHIER_EXEMPLE_GUI.is_file() else "GUI : python -m src.gui.main"
         )
 
         # Initialisation des builders
@@ -99,6 +105,10 @@ class InterfaceCLI:
         groupe.add_argument("-p", "--play", type=Path,
                             help="Lire un fichier audio")
 
+        groupe.add_argument("--album", type=Path, help="Informations et paroles de l’album")
+        groupe.add_argument("--modifier", type=Path, help="Modifier les tags du fichier")
+        self._parser.add_argument("--tag", action="append", default=[], metavar="CLE=VALEUR", help="Tag à modifier (title, artist, album, genre, date, tracknumber, albumartist, composer)")
+
         # Argument pour créer une playlist au format XSPF
         self._parser.add_argument("-o", "--output", type=Path,
                                   help="Fichier de playlist XSPF de sortie")
@@ -139,6 +149,9 @@ class InterfaceCLI:
                             l'extension '.xspf'.
         """
         # Création de la playlist
+        if output is None:
+            output = dossier / "default_playlist.xspf"
+        self._builderPlaylist = PlaylistAudioXSPFBuilder(dossier=dossier, nom=output.stem, chemin_playlist=str(output))
         self._builderPlaylist.dossier = dossier
 
         # Vérification du fichier de sortie
@@ -190,6 +203,45 @@ class InterfaceCLI:
             self._lecteur.join()
             raise
 
+    def _jouer_playlist(self, fichier: Path) -> None:
+        """Lit les pistes locales XSPF dans leur ordre."""
+        ns = {"x": "http://xspf.org/ns/0/"}
+        racine = ET.parse(fichier).getroot()
+        if racine.tag != "{http://xspf.org/ns/0/}playlist":
+            raise ValueError("Playlist XSPF invalide")
+        nombre = 0
+        for piste in racine.findall("x:trackList/x:track", ns):
+            uri = urlsplit(piste.findtext("x:location", default="", namespaces=ns))
+            if uri.scheme == "file" and uri.netloc in ("", "localhost"):
+                chemin = Path(url2pathname(uri.path))
+            elif not uri.scheme and not uri.netloc and uri.path:
+                chemin = fichier.parent / url2pathname(uri.path)
+            else:
+                continue
+            if not chemin.is_file() or chemin.suffix.lower() not in EXTENSIONS_AUTORISES:
+                print("Piste inaccessible :", chemin)
+                continue
+            self._jouer(chemin)
+            nombre += 1
+        if not nombre:
+            raise ValueError("Aucune piste locale compatible")
+
+    def _afficher_album(self, fichier: Path) -> None:
+        """Affiche les détails et recherche les paroles de toutes les pistes."""
+        self._builderPisteAudio.fichier = fichier
+        api = RechercheAPI()
+        resultat = api.obtenir_album_complet(self._builderPisteAudio.construire().metadonnees)
+        if resultat is None:
+            raise ValueError("Album introuvable ou service indisponible")
+        album, details = resultat["album"], resultat["details"]
+        print(album)
+        for cle in ("date", "country", "status", "barcode", "label-info"):
+            print(cle, ":", details.get(cle) or "Inconnu")
+        for index, piste in enumerate(resultat["pistes"], 1):
+            print(piste["numero"], piste["titre"], piste["artiste"])
+            metas = MetadonneesAudio(piste["titre"], piste["artiste"], album["album"], "Inconnu", album["annee"], index, piste["duree"], album["artiste"], "Inconnu")
+            print(api.rechercher_paroles(metas) or "Paroles indisponibles ou morceau instrumental.")
+
     def _verifier_extension_fichier(self, chemin: Path) -> None:
         """
         Vérifie que le chemin est bien un fichier et
@@ -236,14 +288,31 @@ class InterfaceCLI:
         args: Namespace = self._parser.parse_args(arguments)
 
         try:
-            if args.file:
+            if args.output and not args.directory:
+                raise ValueError("-o nécessite -d")
+            if args.tag and not args.modifier:
+                raise ValueError("--tag nécessite --modifier")
+            if args.modifier:
+                if not args.tag:
+                    raise ValueError("Indiquez au moins un --tag CLE=VALEUR")
+                self._builderPisteAudio.fichier = args.modifier
+                piste = self._builderPisteAudio.construire()
+                modifications = dict(tag.split("=", 1) for tag in args.tag)
+                EditeurMetadonnees.enregistrer(piste, modifications)
+                print(piste)
+            elif args.album:
+                self._afficher_album(args.album)
+            elif args.file:
                 self._verifier_extension_fichier(args.file)
                 self._analyser(args.file)
             elif args.directory:
                 self._explorer(args.directory, args.output)
             else:
-                self._verifier_extension_fichier(args.play)
-                self._jouer(args.play)
+                if args.play.suffix.lower() == ".xspf":
+                    self._jouer_playlist(args.play)
+                else:
+                    self._verifier_extension_fichier(args.play)
+                    self._jouer(args.play)
             return 0
         except KeyboardInterrupt:
             print("\nProgramme interrompu")

@@ -19,7 +19,7 @@ Historique des versions :
             dans une méthode interne.
 
 Auteurs : Menaouer Ammari, Alexandre Burin
-Version : 1.1
+Version : 1.2
 """
 
 # Importation des modules
@@ -101,6 +101,11 @@ class PisteAudioBuilder:
         audio = File(str(fichier), easy=True)
         if audio is None:
             raise ValueError(f"Format audio non reconnu : {fichier}")
+
+        type_attendu, mime_attendu = (MP3, "audio/mpeg") if extension == ".mp3" else (FLAC, "audio/flac")
+        mimes = set(audio.mime)
+        if not isinstance(audio, type_attendu) or not (mimes & ({mime_attendu, "audio/x-flac"} if extension == ".flac" else {mime_attendu})):
+            raise ValueError(f"Type MIME incompatible avec {extension} : {fichier}")
 
         # Mise à jour
         self._fichier: Path = fichier
