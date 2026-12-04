@@ -13,6 +13,8 @@ Historique des versions :
             de la documentation.
     - 1.2 : Centralisation de la vérification des extensions des fichiers
             et amélioration de la gestion des arguments et des commandes.
+    - 1.3 : Ajout des commandes pour lire une playlist XSPF et afficher les
+            métadonnées d'un album
 
 Auteurs : Burin Alexandre, Ammari Menaouer
 Version : 1.3
@@ -24,6 +26,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 import xml.etree.ElementTree as ET
+
+from config.constantes import TAG_DEFAUT_PLAYLIST, LISTE_MACHINES_NON_DISTANTES, LISTE_TAGS_API_EXTRACT
 from src.library.traitement.EditeurMetadonnees import EditeurMetadonnees
 from src.library.traitement.RechercheAPI import RechercheAPI
 from src.library.donnees.MetadonneesAudio import MetadonneesAudio
@@ -49,6 +53,8 @@ class InterfaceCLI:
     à partir d'arguments fournis dans le terminal.
     """
 
+    NAMESPACE = {"x": "http://xspf.org/ns/0/"}
+
     def __init__(self) -> None:
         """
         Initialise l'interface en ligne de commandes.
@@ -61,9 +67,9 @@ class InterfaceCLI:
         """
         # Initialisation du parseur
         self._parser: ArgumentParser = ArgumentParser(
-            description=lire_fichier(str(FICHIER_DESCRIPTION_CLI)) if FICHIER_DESCRIPTION_CLI.is_file() else "AudioMetaTool : analyse et lecture audio",
+            description=lire_fichier(str(FICHIER_DESCRIPTION_CLI)),
             formatter_class=RawDescriptionHelpFormatter,
-            epilog = lire_fichier(str(FICHIER_EXEMPLE_GUI)) if FICHIER_EXEMPLE_GUI.is_file() else "GUI : python -m src.gui.main"
+            epilog = lire_fichier(str(FICHIER_EXEMPLE_GUI))
         )
 
         # Initialisation des builders
@@ -105,9 +111,20 @@ class InterfaceCLI:
         groupe.add_argument("-p", "--play", type=Path,
                             help="Lire un fichier audio")
 
+        # Argument pour afficher les informations et les paroles de l'album
         groupe.add_argument("--album", type=Path, help="Informations et paroles de l’album")
+
+        # Argument pour modifier les tags du fichier
         groupe.add_argument("--modifier", type=Path, help="Modifier les tags du fichier")
-        self._parser.add_argument("--tag", action="append", default=[], metavar="CLE=VALEUR", help="Tag à modifier (title, artist, album, genre, date, tracknumber, albumartist, composer)")
+
+        # Argument pour selectionner le tag à modifier
+        self._parser.add_argument(
+            "--tag",
+            action="append",
+            default=[],
+            metavar="CLE=VALEUR",
+            help="Tag à modifier (title, artist, album, genre, date, tracknumber, albumartist, composer)"
+        )
 
         # Argument pour créer une playlist au format XSPF
         self._parser.add_argument("-o", "--output", type=Path,
@@ -150,7 +167,7 @@ class InterfaceCLI:
         """
         # Création de la playlist
         if output is None:
-            output = dossier / "default_playlist.xspf"
+            output: Path = Path(CHEMIN_PLAYLIST_DEFAUT)
         self._builderPlaylist = PlaylistAudioXSPFBuilder(dossier=dossier, nom=output.stem, chemin_playlist=str(output))
         self._builderPlaylist.dossier = dossier
 
@@ -161,6 +178,7 @@ class InterfaceCLI:
             self._builderPlaylist.nom = output.stem
             self._builderPlaylist.chemin_playlist = str(output)
 
+        # Création de la playlist
         playlist: PlaylistAudioXSPF = self._builderPlaylist.construire()
 
         # Affichage de la playlist
@@ -204,42 +222,93 @@ class InterfaceCLI:
             raise
 
     def _jouer_playlist(self, fichier: Path) -> None:
-        """Lit les pistes locales XSPF dans leur ordre."""
-        ns = {"x": "http://xspf.org/ns/0/"}
+        """
+        Lit les pistes locales XSPF dans leur ordre.
+
+        Parcourt une playlist XSPF et traite les pistes audio locales dans leur ordre
+        d'apparition. Résout les chemins relatifs et ignore les URI non prises en charge
+        ainsi que les pistes dont les fichiers sont introuvables.
+
+        :param: fichier: Chemin du fichier XSPF.
+        :return: None
+        """
+        # Transformation du fichier en arborescence XML
         racine = ET.parse(fichier).getroot()
-        if racine.tag != "{http://xspf.org/ns/0/}playlist":
+
+        # Vérification du tag racine
+        if racine.tag != TAG_DEFAUT_PLAYLIST:
             raise ValueError("Playlist XSPF invalide")
+
         nombre = 0
-        for piste in racine.findall("x:trackList/x:track", ns):
-            uri = urlsplit(piste.findtext("x:location", default="", namespaces=ns))
-            if uri.scheme == "file" and uri.netloc in ("", "localhost"):
-                chemin = Path(url2pathname(uri.path))
+        for piste in racine.findall("x:trackList/x:track", self.NAMESPACE):
+            # Recherche de la balise souhaitée et décomposition
+            uri = urlsplit(piste.findtext("x:location", default="", namespaces=self.NAMESPACE))
+
+            # Vérification si c'est un fichier local
+            if uri.scheme == "file" and uri.netloc in LISTE_MACHINES_NON_DISTANTES:
+                chemin: Path = Path(url2pathname(uri.path))
+
+            # Construit le chemin relatif depuis le dossier de la playlist
             elif not uri.scheme and not uri.netloc and uri.path:
-                chemin = fichier.parent / url2pathname(uri.path)
+                chemin: Path = fichier.parent / url2pathname(uri.path)
+
+            # On ignore les fichiers aux formats non pris en charge
             else:
                 continue
+
+            # Vérification du fichier
             if not chemin.is_file() or chemin.suffix.lower() not in EXTENSIONS_AUTORISES:
                 print("Piste inaccessible :", chemin)
                 continue
+
+            # Lecture du fichier audio
             self._jouer(chemin)
             nombre += 1
+
+        # S'il n'y a aucune piste disponible
         if not nombre:
             raise ValueError("Aucune piste locale compatible")
 
     def _afficher_album(self, fichier: Path) -> None:
-        """Affiche les détails et recherche les paroles de toutes les pistes."""
+        """
+        Affiche les détails et recherche les paroles de toutes les pistes.
+        """
+        # Construction de la piste audio
         self._builderPisteAudio.fichier = fichier
-        api = RechercheAPI()
-        resultat = api.obtenir_album_complet(self._builderPisteAudio.construire().metadonnees)
+        piste: PisteAudio = self._builderPisteAudio.construire()
+
+        # Recherche de l'album complet
+        api: RechercheAPI = RechercheAPI()
+        resultat = api.obtenir_album_complet(piste.metadonnees)
+
+        # Vérification du résultat
         if resultat is None:
             raise ValueError("Album introuvable ou service indisponible")
+
+        # Extraction de l'album et des détails
         album, details = resultat["album"], resultat["details"]
         print(album)
-        for cle in ("date", "country", "status", "barcode", "label-info"):
+
+        # Affichage des métadonnées liées à l'album
+        for cle in LISTE_TAGS_API_EXTRACT:
             print(cle, ":", details.get(cle) or "Inconnu")
-        for index, piste in enumerate(resultat["pistes"], 1):
+
+        # Affichage des pistes de l'album
+        for index, piste in enumerate(resultat["pistes"], start=1):
             print(piste["numero"], piste["titre"], piste["artiste"])
-            metas = MetadonneesAudio(piste["titre"], piste["artiste"], album["album"], "Inconnu", album["annee"], index, piste["duree"], album["artiste"], "Inconnu")
+
+            metas = MetadonneesAudio(
+                piste["titre"],
+                piste["artiste"],
+                album["album"],
+                "Inconnu",
+                album["annee"],
+                index,
+                piste["duree"],
+                album["artiste"],
+                "Inconnu"
+            )
+
             print(api.rechercher_paroles(metas) or "Paroles indisponibles ou morceau instrumental.")
 
     def _verifier_extension_fichier(self, chemin: Path) -> None:
@@ -250,11 +319,15 @@ class InterfaceCLI:
         :param chemin: Chemin à vérifier.
         :return: None
         """
+        # Vérification de l'existence du fichier
         if not chemin.exists():
             raise ValueError("Le chemin n'existe pas")
+
+        # Vérification du fichier
         if not chemin.is_file():
             raise ValueError("Le chemin indiqué n'est pas un fichier")
 
+        # Vérification de l'extension
         extension_fichier = chemin.suffix.lower()
         if extension_fichier not in EXTENSIONS_AUTORISES:
             self._parser.error(f"Extension {extension_fichier} non valide (.mp3 et .flac sont valides)")
@@ -288,28 +361,37 @@ class InterfaceCLI:
         args: Namespace = self._parser.parse_args(arguments)
 
         try:
+            # Vérification des arguments
             if args.output and not args.directory:
                 raise ValueError("-o nécessite -d")
             if args.tag and not args.modifier:
                 raise ValueError("--tag nécessite --modifier")
+
             if args.modifier:
+                # Vérification des tags et modification
                 if not args.tag:
                     raise ValueError("Indiquez au moins un --tag CLE=VALEUR")
-                self._builderPisteAudio.fichier = args.modifier
-                piste = self._builderPisteAudio.construire()
-                modifications = dict(tag.split("=", 1) for tag in args.tag)
-                EditeurMetadonnees.enregistrer(piste, modifications)
-                print(piste)
+                self._modifier_tags(args)
+
+            # Affichage de l'album
             elif args.album:
                 self._afficher_album(args.album)
+
+            # Affichage d'un fichier audio
             elif args.file:
                 self._verifier_extension_fichier(args.file)
                 self._analyser(args.file)
+
+            # Affichage des fichiers du dossier
             elif args.directory:
                 self._explorer(args.directory, args.output)
+
             else:
+                # Lecture d'un fichier xspf
                 if args.play.suffix.lower() == ".xspf":
                     self._jouer_playlist(args.play)
+
+                # Lecture d'une piste audio
                 else:
                     self._verifier_extension_fichier(args.play)
                     self._jouer(args.play)
@@ -321,6 +403,27 @@ class InterfaceCLI:
         except Exception as e:
             print("Erreur :", e)
             return 1
+
+    def _modifier_tags(self, args: Namespace) -> None:
+        """
+        Modifie les métadonnées d'un fichier audio à partir des tags fournis
+        en arguments, puis enregistre les modifications et affiche la piste.
+
+        :param args: Arguments contenant le chemin du fichier audio et les tags à modifier.
+        :return: None
+        """
+        # Construction de la piste audio
+        self._builderPisteAudio.fichier = args.modifier
+        piste = self._builderPisteAudio.construire()
+
+        # Récupération de la liste des modifications
+        modifications = dict(tag.split("=", 1) for tag in args.tag)
+
+        # Enregistrement des métadonnées
+        EditeurMetadonnees.enregistrer(piste, modifications)
+
+        # Affichage de la piste
+        print(piste)
 
 def main() -> int:
     """

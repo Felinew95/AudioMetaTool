@@ -42,13 +42,16 @@ FREQUENCE_RAFRAICHISSEMENT: int = 10
 NOM_PLAYLIST_DEFAUT: str = "playlist/default_playlist.xspf"
 
 # Chemin par défaut de la playlist générée
-CHEMIN_PLAYLIST_DEFAUT: str = "./default_playlist.xspf"
+CHEMIN_PLAYLIST_DEFAUT: str = "default_playlist.xspf"
 
 # Dossier par défaut pour la lecture des fichiers audio
 DOSSIER_PLAYLIST_DEFAUT: Path = Path("./").resolve()
 
 # Nom de la playlist générée pour le point d'avancement
 NOM_PLAYLIST_TEST_AVANCEMENT: str = "playlist/test_demo.xspf"
+
+# Taille du fichier en Mo
+TAILLE_FICHIER_MO: int = 1_000_000
 
 # Fichier pour le test des classes
 FICHIER_TEST_CLASSES: str = "csv/tests_classes.csv"
@@ -65,7 +68,6 @@ FICHIER_DESCRIPTION_CLI: Path = Path("./rsc/description_cli.txt")
 # Fichier contenant les exemples de commandes
 FICHIER_EXEMPLE_GUI: Path = Path("./rsc/exemples_cli.txt")
 
-
 # Adresse de l'API MusicBrainz pour la recherche des albums
 URL_MUSICBRAINZ: str = "https://musicbrainz.org/ws/2/recording"
 
@@ -81,6 +83,14 @@ TIMEOUT_API: int = 10
 # Taille maximale d'une réponse API en octets (5 Mo)
 TAILLE_MAX_REPONSE_API: int = 5 * 1024 * 1024
 
+# Nom complet de la balise racine d'une playlist XSPF (namespace + nom de balise)
+TAG_DEFAUT_PLAYLIST: str = "{http://xspf.org/ns/0/}playlist"
+
+# Noms des machines locales
+LISTE_MACHINES_NON_DISTANTES: tuple = ("", "localhost")
+
+# Noms des tags pour afficher les albums
+LISTE_TAGS_API_EXTRACT: tuple = ("date", "country", "status", "barcode", "label-info")
 
 def trouver_dossier_musique() -> Path:
     """

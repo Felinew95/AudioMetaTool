@@ -3,6 +3,7 @@ Description : Écriture des tags MP3 et FLAC.
 Auteur : Nassim BERRANDOU
 Version : 1.0 (04/12/2026)
 """
+
 from pathlib import Path
 from mutagen.mp3 import EasyMP3
 from mutagen.flac import FLAC

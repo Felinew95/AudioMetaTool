@@ -30,7 +30,6 @@ Version : 1.2
 # Importation des modules
 from src.library.utilitaires.outils import convertir_duree
 
-
 class MetadonneesAudio:
     """
     Représente les métadonnées textuelles d'un fichier audio.

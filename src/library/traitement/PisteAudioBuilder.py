@@ -31,11 +31,11 @@ from mutagen import File
 from mutagen.flac import FLAC
 from mutagen.mp3 import MP3
 
+from config.constantes import TAILLE_FICHIER_MO
 from src.library.donnees.MetadonneesAudio import MetadonneesAudio
 from src.library.donnees.PisteAudio import PisteAudio
 from src.library.donnees.PochettePiste import PochettePiste
 from src.config.constantes import EXTENSIONS_AUTORISES
-
 
 class PisteAudioBuilder:
     """
@@ -76,7 +76,7 @@ class PisteAudioBuilder:
         """
         self._charger_fichier(fichier)
 
-    def _charger_fichier(self, fichier: Path):
+    def _charger_fichier(self, fichier: Path) -> None:
         """
         Vérifie et charge un fichier audio dans le Builder.
 
@@ -221,7 +221,7 @@ class PisteAudioBuilder:
             )
 
         # Extraction de la taille en Mo du fichier
-        taille: float | int = self._fichier.stat().st_size / 1_000_000
+        taille: float | int = self._fichier.stat().st_size / TAILLE_FICHIER_MO
 
         # Création de la piste musicale
         return PisteAudio(str(self._fichier), taille, metadonnees, pochette)
