@@ -90,7 +90,7 @@ TAG_DEFAUT_PLAYLIST: str = "{http://xspf.org/ns/0/}playlist"
 LISTE_MACHINES_NON_DISTANTES: tuple = ("", "localhost")
 
 # Noms des tags pour afficher les albums
-LISTE_TAGS_API_EXTRACT: tuple = ("date", "country", "status", "barcode", "label-info")
+LISTE_TAGS_API_EXTRACT: tuple = ("date", "country", "status")
 
 def trouver_dossier_musique() -> Path:
     """

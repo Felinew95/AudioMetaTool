@@ -287,15 +287,18 @@ class InterfaceCLI:
 
         # Extraction de l'album et des détails
         album, details = resultat["album"], resultat["details"]
-        print(album)
+        print(album["titre"])
 
         # Affichage des métadonnées liées à l'album
         for cle in LISTE_TAGS_API_EXTRACT:
             print(cle, ":", details.get(cle) or "Inconnu")
+        print("\n")
 
         # Affichage des pistes de l'album
         for index, piste in enumerate(resultat["pistes"], start=1):
-            print(piste["numero"], piste["titre"], piste["artiste"])
+            print(f"Titre : {piste['titre']}")
+            print(f"Numéro de piste : {piste['numero']}")
+            print(f"Durée : {piste['duree']}", end="\n\n")
 
             metas = MetadonneesAudio(
                 piste["titre"],
