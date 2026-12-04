@@ -1,6 +1,6 @@
 # AudioMetaTool
 
-<img width="460" alt="Logo AudioMetaTool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
+<img alt="Logo AudioMetaTool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
 
 AudioMetaTool est une application Python permettant d'extraire, de consulter et de modifier les métadonnées des fichiers audio **MP3** et **FLAC**, de gérer des playlists au format **XSPF** (XML Shareable Playlist Format) et de lire des morceaux de musique.
 
