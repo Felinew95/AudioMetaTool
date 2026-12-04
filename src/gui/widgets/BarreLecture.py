@@ -14,7 +14,7 @@ Historique des versions :
             automatique des couleurs au thème graphique.
 
 Auteur : Nassim BERRANDOU
-Version : 1.2
+Version : 1.4
 """
 
 # Importation des modules
@@ -306,6 +306,13 @@ class BarreLecture(QFrame):
             self._afficher_pochette(self._piste)
         else:
             self._afficher_icone_musique()
+
+    def actualiser_metadonnees(self, piste: PisteAudio) -> None:
+        """Actualise le titre et l'artiste sans relancer la lecture."""
+        if self._piste is not None and self._piste.chemin_fichier == piste.chemin_fichier:
+            self._titre.setText(piste.metadonnees.titre)
+            self._artiste.setText(piste.metadonnees.artiste)
+            self._afficher_pochette(piste)
 
     def actualiser_selection(self, piste: PisteAudio | None) -> None:
         """

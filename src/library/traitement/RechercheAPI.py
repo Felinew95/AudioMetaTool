@@ -25,7 +25,7 @@ from src.config.constantes import (
     URL_COVER_ART,
     URL_LRCLIB,
     TIMEOUT_API,
-    TAILLE_MAX_REPONSE_API
+    TAILLE_MAX_REPONSE_API,
 )
 
 from src.library.donnees.MetadonneesAudio import MetadonneesAudio
@@ -63,11 +63,7 @@ class RechercheAPI:
 
         try:
             requete = Request(
-                url,
-                headers={
-                    "User-Agent": self._agent,
-                    "Accept": accept
-                }
+                url, headers={"User-Agent": self._agent, "Accept": accept}
             )
 
             with urlopen(requete, timeout=TIMEOUT_API) as reponse:
@@ -89,10 +85,7 @@ class RechercheAPI:
         :param parametres: Paramètres de recherche.
         :return: Dictionnaire des résultats, ou None.
         """
-        reponse = self._requete(
-            url + "?" + urlencode(parametres),
-            "application/json"
-        )
+        reponse = self._requete(url + "?" + urlencode(parametres), "application/json")
 
         if reponse is None:
             return None
@@ -135,11 +128,7 @@ class RechercheAPI:
 
         recherche = f'recording:"{titre}" AND artist:"{artiste}"'
 
-        parametres = {
-            "query": recherche,
-            "fmt": "json",
-            "limit": 20
-        }
+        parametres = {"query": recherche, "fmt": "json", "limit": 20}
 
         donnees = self._requete_json(URL_MUSICBRAINZ, parametres)
 
@@ -190,7 +179,7 @@ class RechercheAPI:
                     "artiste": credit,
                     "album": nom,
                     "annee": annee,
-                    "id_album": album["id"]
+                    "id_album": album["id"],
                 }
 
         return None
@@ -210,7 +199,7 @@ class RechercheAPI:
 
         parametres = {
             "track_name": metadonnees.titre,
-            "artist_name": metadonnees.artiste
+            "artist_name": metadonnees.artiste,
         }
 
         if self._connue(metadonnees.album):
@@ -228,6 +217,65 @@ class RechercheAPI:
 
         if isinstance(paroles, str) and paroles.strip():
             return paroles
+
+        return None
+
+    def rechercher_album_direct(self, metadonnees: MetadonneesAudio) -> dict | None:
+        """
+        Recherche directement un album par son nom et son artiste.
+
+        :param metadonnees: Métadonnées de la piste audio.
+        :return: Informations de l'album, ou None.
+        """
+        nom_album = metadonnees.album
+        artiste = metadonnees.artiste_album
+
+        if not self._connue(artiste):
+            artiste = metadonnees.artiste
+
+        if not self._connue(nom_album):
+            return None
+
+        if not self._connue(artiste):
+            return None
+
+        recherche = f'release:"{nom_album}" AND artist:"{artiste}"'
+
+        parametres = {"query": recherche, "fmt": "json", "limit": 20}
+
+        donnees = self._requete_json("https://musicbrainz.org/ws/2/release", parametres)
+
+        if not donnees:
+            return None
+
+        for album in donnees.get("releases", []):
+
+            nom = album.get("title", "")
+
+            if nom.strip().casefold() != nom_album.strip().casefold():
+                continue
+
+            credit = "".join(
+                a.get("name", "") + a.get("joinphrase", "")
+                for a in album.get("artist-credit", [])
+            )
+
+            if credit.strip().casefold() != artiste.strip().casefold():
+                continue
+
+            if not album.get("id"):
+                continue
+
+            date = album.get("date") or ""
+            annee = int(date[:4]) if date[:4].isdigit() else 0
+
+            return {
+                "titre": metadonnees.titre,
+                "artiste": credit,
+                "album": nom,
+                "annee": annee,
+                "id_album": album["id"],
+            }
 
         return None
 
@@ -276,7 +324,4 @@ class RechercheAPI:
             if pochette is not None:
                 piste.pochette = pochette
 
-        return {
-            "album": album,
-            "paroles": paroles
-        }
+        return {"album": album, "paroles": paroles}

@@ -16,7 +16,7 @@ Historique des versions :
     - 1.3 (04/12/2026) : Sauvegarde manuelle et nom de fichier adapté.
 
 Auteur : Nassim BERRANDOU
-Version : 1.3
+Version : 1.4
 """
 
 # Importation des modules
@@ -411,6 +411,16 @@ class TableauMorceaux(QFrame):
         pluriel = "x" if nombre > 1 else ""
 
         self._compteur.setText(f"{nombre} morceau{pluriel}")
+
+    def actualiser_piste(self, piste: PisteAudio) -> None:
+        """Reconstruit le tableau et restaure la sélection si visible."""
+        self._actualiser_tableau()
+        for ligne in range(self._tableau.rowCount()):
+            cellule = self._tableau.item(ligne, 0)
+            if cellule.data(Qt.ItemDataRole.UserRole).chemin_fichier == piste.chemin_fichier:
+                self._tableau.selectRow(ligne)
+                return
+        self.piste_selectionnee.emit(None)
 
     def filtrer_morceaux(self, recherche: str) -> None:
         """

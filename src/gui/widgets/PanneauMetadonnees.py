@@ -7,15 +7,22 @@ Description :
 
 Historique des versions :
     - 1.0 : Création du panneau de métadonnées.
+    - 1.1 (04/12/2026) : Modification des tags.
+
+    - 1.2 (04/12/2026) : Recherche et validation des pochettes Internet.
 
 Auteur : Nassim BERRANDOU
-Version : 1.0
+Version : 1.2
 """
 
 # Importation des modules
 from pathlib import Path
 
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, pyqtSignal
+from src.gui.dialogues.DialoguePochette import DialoguePochette
+from mutagen import MutagenError
+from src.gui.dialogues.DialogueModification import DialogueModification
+from src.library.traitement.EditeurMetadonnees import EditeurMetadonnees
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
     QFrame,
@@ -43,6 +50,9 @@ class PanneauMetadonnees(QFrame):
         _champs (dict[str, QLabel]) : Libellés des métadonnées.
         _bouton_pochette (QPushButton) : Bouton de sauvegarde.
     """
+
+    metadonnees_modifiees = pyqtSignal(object)
+    pochette_modifiee = pyqtSignal(object)
 
     def __init__(self) -> None:
         """
@@ -142,6 +152,10 @@ class PanneauMetadonnees(QFrame):
 
         disposition_contenu.addLayout(formulaire)
 
+        self._bouton_modifier = QPushButton("Modifier les métadonnées")
+        self._bouton_modifier.clicked.connect(self._modifier_metadonnees)
+        disposition_contenu.addWidget(self._bouton_modifier)
+
         # Bouton de sauvegarde de la pochette
         self._bouton_pochette = QPushButton("Enregistrer la pochette")
         self._bouton_pochette.setAccessibleName(
@@ -149,6 +163,9 @@ class PanneauMetadonnees(QFrame):
         )
         self._bouton_pochette.clicked.connect(self._enregistrer_pochette)
 
+        self._bouton_rechercher = QPushButton("Rechercher une pochette")
+        self._bouton_rechercher.clicked.connect(self._rechercher_pochette)
+        disposition_contenu.addWidget(self._bouton_rechercher)
         disposition_contenu.addWidget(self._bouton_pochette)
         disposition_contenu.addStretch()
 
@@ -163,6 +180,8 @@ class PanneauMetadonnees(QFrame):
         :return: None. Aucune valeur n'est retournée.
         """
         self._piste = piste
+        self._bouton_modifier.setEnabled(piste is not None)
+        self._bouton_rechercher.setEnabled(False)
 
         if piste is None:
             self._titre.setText("Aucun morceau sélectionné")
@@ -198,6 +217,26 @@ class PanneauMetadonnees(QFrame):
 
         self._afficher_pochette(piste)
 
+    def _modifier_metadonnees(self) -> None:
+        """Ouvre le formulaire et enregistre les tags modifiés."""
+        piste = self._piste
+        if piste is None:
+            return
+        dialogue = DialogueModification(piste, self)
+        if not dialogue.exec_():
+            return
+        modifications = dialogue.obtenir_modifications()
+        if not modifications:
+            return
+        try:
+            EditeurMetadonnees.enregistrer(piste, modifications)
+        except (OSError, ValueError, MutagenError) as erreur:
+            QMessageBox.warning(self, "Erreur de sauvegarde", str(erreur))
+            return
+        self.afficher_piste(piste)
+        self.metadonnees_modifiees.emit(piste)
+        QMessageBox.information(self, "Métadonnées", "Tags enregistrés.")
+
     def _afficher_pochette(self, piste: PisteAudio) -> None:
         """
         Affiche la pochette intégrée au fichier audio.
@@ -222,6 +261,21 @@ class PanneauMetadonnees(QFrame):
 
         self._pochette.setText("Aucune pochette")
         self._bouton_pochette.setEnabled(False)
+        self._bouton_rechercher.setEnabled(True)
+
+    def _rechercher_pochette(self) -> None:
+        """Recherche, valide et enregistre une pochette manquante."""
+        piste = self._piste
+        if piste is None:
+            return
+        dialogue = DialoguePochette(piste, self)
+        if not dialogue.exec_():
+            return
+        pochette = dialogue.obtenir_pochette()
+        if pochette is not None:
+            piste.pochette = pochette
+            self.afficher_piste(piste)
+            self.pochette_modifiee.emit(piste)
 
     def _enregistrer_pochette(self) -> None:
         """

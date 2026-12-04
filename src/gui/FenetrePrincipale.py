@@ -29,7 +29,7 @@ Historique des versions :
     - 1.7 (04/12/2026) : Suivi des modifications et sauvegarde manuelle.
 
 Auteur : Nassim BERRANDOU
-Version : 1.7
+Version : 1.9
 """
 
 # Importation des modules
@@ -183,7 +183,21 @@ class FenetrePrincipale(QMainWindow):
         self._barre_laterale.piste_deposee.connect(self._ajouter_a_playlist)
         self._bibliotheque.dossier_importe.connect(self._playlist_defaut)
         self._bibliotheque.playlist_exportee.connect(self._playlist_exportee)
+        self._panneau_metadonnees.metadonnees_modifiees.connect(
+            self._actualiser_metadonnees
+        )
+        self._panneau_metadonnees.pochette_modifiee.connect(
+            self._barre_lecture.actualiser_metadonnees
+        )
         disposition.addWidget(self._barre_lecture)
+
+    def _actualiser_metadonnees(self, piste: PisteAudio) -> None:
+        """Synchronise les vues et signale les playlists à réexporter."""
+        self._bibliotheque.actualiser_piste(piste)
+        self._barre_lecture.actualiser_metadonnees(piste)
+        for nom, pistes in self._playlists.items():
+            if any(p.chemin_fichier == piste.chemin_fichier for p in pistes):
+                self._marquer_modification(nom, True)
 
     def appliquer_theme(self, theme: str) -> None:
         """
