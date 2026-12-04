@@ -13,7 +13,10 @@ Historique des versions :
             audio et recherche des morceaux.
     - 1.1 (04/12/2026) : Génération et export des playlists XSPF.
 
+    - 1.2 (04/12/2026) : Affichage des playlists et glisser-déposer.
     - 1.3 (04/12/2026) : Sauvegarde manuelle et nom de fichier adapté.
+
+    - 1.4 (04/12/2026) : Actualisation des pistes après modification.
 
 Auteur : Nassim BERRANDOU
 Version : 1.4

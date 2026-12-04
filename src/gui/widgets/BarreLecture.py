@@ -13,6 +13,9 @@ Historique des versions :
     - 1.2 : Intégration des icônes SVG Lucide et adaptation
             automatique des couleurs au thème graphique.
 
+    - 1.3 (04/12/2026) : Actualisation des métadonnées du lecteur.
+    - 1.4 (04/12/2026) : Actualisation des pochettes du lecteur.
+
 Auteur : Nassim BERRANDOU
 Version : 1.4
 """

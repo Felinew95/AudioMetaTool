@@ -12,6 +12,7 @@ Description :
 Historique des versions :
     - 1.0 : Création de la barre latérale de navigation.
 
+    - 1.1 (04/12/2026) : Navigation et dépôt de pistes dans les playlists.
     - 1.2 (04/12/2026) : Indication des playlists non sauvegardées.
 
 Auteur : Nassim BERRANDOU

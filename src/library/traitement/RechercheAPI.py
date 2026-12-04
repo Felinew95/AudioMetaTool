@@ -6,10 +6,13 @@ Description : Ce module définit la classe RechercheAPI permettant de
               pistes audio à partir de services externes.
 
 Historique des versions :
-    - 1.0 : Création de la classe RechercheAPI.
+    - 1.0 : Création de la classe RechercheAPI (Ammari Menaouer).
+    - 1.1 : Ajout de la recherche directe d'un album
+      par son nom et son artiste, indépendamment du titre et de
+      la durée du morceau (Berrandou Nassim).
 
-Auteur : Ammari Menaouer
-Version : 1.0
+Auteurs : Ammari Menaouer, Berrandou Nassim
+Version : 1.1
 """
 
 # Importation des modules
@@ -239,7 +242,7 @@ class RechercheAPI:
         if not self._connue(artiste):
             return None
 
-        recherche = f'release:"{nom_album}" AND artist:"{artiste}"'
+        recherche = f'release:{nom_album} AND artist:"{artiste}"'
 
         parametres = {"query": recherche, "fmt": "json", "limit": 20}
 

@@ -26,7 +26,11 @@ Historique des versions :
     - 1.5 : Intégration du lecteur audio et gestion de la lecture
         des morceaux sélectionnés.
 
+    - 1.6 (04/12/2026) : Gestion des playlists et du glisser-déposer.
     - 1.7 (04/12/2026) : Suivi des modifications et sauvegarde manuelle.
+
+    - 1.8 (04/12/2026) : Synchronisation des métadonnées modifiées.
+    - 1.9 (04/12/2026) : Synchronisation des pochettes récupérées.
 
 Auteur : Nassim BERRANDOU
 Version : 1.9
@@ -74,6 +78,11 @@ class FenetrePrincipale(QMainWindow):
         _panneau_metadonnees (PanneauMetadonnees) : Panneau d'affichage des métadonnées.
         _barre_lecture (BarreLecture) : Panneau de contrôle de la lecture audio.
         _piste_courante (PisteAudio | None) : Piste actuellement en lecture.
+        _piste_selectionnee (PisteAudio | None) : Piste sélectionnée.
+        _playlists (dict[str, list[PisteAudio]]) : Playlists en mémoire.
+        _destinations (dict[str, Path]) : Chemins de sauvegarde.
+        _playlist_active (str | None) : Playlist affichée.
+        _file_lecture (list[PisteAudio]) : Ordre de lecture.
         _playlists_modifiees (set[str]) : Playlists non sauvegardées.
         _raccourci_sauvegarde (QShortcut) : Raccourci Ctrl+S.
     """

@@ -11,8 +11,10 @@ Historique des versions :
 
     - 1.2 (04/12/2026) : Recherche et validation des pochettes Internet.
 
+    - 1.3 (04/12/2026) : Consultation des albums et paroles.
+
 Auteur : Nassim BERRANDOU
-Version : 1.2
+Version : 1.3
 """
 
 # Importation des modules
@@ -20,6 +22,7 @@ from pathlib import Path
 
 from PyQt5.QtCore import Qt, pyqtSignal
 from src.gui.dialogues.DialoguePochette import DialoguePochette
+from src.gui.dialogues.DialogueAlbum import DialogueAlbum
 from mutagen import MutagenError
 from src.gui.dialogues.DialogueModification import DialogueModification
 from src.library.traitement.EditeurMetadonnees import EditeurMetadonnees
@@ -156,6 +159,10 @@ class PanneauMetadonnees(QFrame):
         self._bouton_modifier.clicked.connect(self._modifier_metadonnees)
         disposition_contenu.addWidget(self._bouton_modifier)
 
+        self._bouton_album = QPushButton("Informations de l'album")
+        self._bouton_album.clicked.connect(self._afficher_album)
+        disposition_contenu.addWidget(self._bouton_album)
+
         # Bouton de sauvegarde de la pochette
         self._bouton_pochette = QPushButton("Enregistrer la pochette")
         self._bouton_pochette.setAccessibleName(
@@ -181,6 +188,7 @@ class PanneauMetadonnees(QFrame):
         """
         self._piste = piste
         self._bouton_modifier.setEnabled(piste is not None)
+        self._bouton_album.setEnabled(piste is not None)
         self._bouton_rechercher.setEnabled(False)
 
         if piste is None:
@@ -216,6 +224,11 @@ class PanneauMetadonnees(QFrame):
             self._champs[nom].setText(valeur or "—")
 
         self._afficher_pochette(piste)
+
+    def _afficher_album(self) -> None:
+        """Ouvre les informations Internet de la piste sélectionnée."""
+        if self._piste is not None:
+            DialogueAlbum(self._piste.metadonnees, self).exec_()
 
     def _modifier_metadonnees(self) -> None:
         """Ouvre le formulaire et enregistre les tags modifiés."""
