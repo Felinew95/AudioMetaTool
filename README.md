@@ -6,8 +6,6 @@ AudioMetaTool est une application Python permettant d'extraire, de consulter et 
 
 Le logiciel propose une interface graphique (GUI) et une interface en ligne de commande (CLI), reposant sur une bibliothèque métier commune.
 
-Projet réalisé dans le cadre de la mineure Python de la L3 Informatique, année universitaire 2026–2027.
-
 ## Membres du projet
 
 ### Nassim BERRANDOU
@@ -269,3 +267,4 @@ La disponibilité et l'exhaustivité des résultats dépendent des services exte
 Les documents du projet sont organisés dans le dossier `doc/`. Les modules, classes et méthodes sont documentés dans le code source.
 
 Projet académique — L3 Informatique, 2026–2027. Les ressources et bibliothèques externes restent soumises à leurs licences respectives.
+Projet réalisé dans le cadre de la mineure Python de la L3 Informatique, année universitaire 2026–2027.
