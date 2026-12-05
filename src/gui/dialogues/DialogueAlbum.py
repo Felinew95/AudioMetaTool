@@ -1,7 +1,12 @@
-"""Module : DialogueAlbum.py
+"""
+Module : DialogueAlbum.py
 Description : Consultation asynchrone des informations et paroles d'un album.
 Auteur : Nassim BERRANDOU
 Version : 1.1 (04/12/2026)
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/dialogues/DialogueAlbum.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 
@@ -21,9 +26,20 @@ from src.library.traitement.RechercheAPI import RechercheAPI
 
 
 class RechercheAlbum(QThread):
-    """Recherche l'album et les paroles hors du thread graphique.
+    """
+    Recherche l'album et les paroles hors du thread graphique.
 
     Attribut d'instance : _metadonnees (MetadonneesAudio), piste de référence.
+
+    Attributs de classe déclarés :
+        album_trouve : pyqtSignal
+        paroles_trouvees : pyqtSignal
+        etat : pyqtSignal
+    Attributs d’instance affectés dans la classe :
+        _metadonnees : MetadonneesAudio
+    Prototypes déclarés :
+        __init__(self, metadonnees: MetadonneesAudio, parent=None) -> None
+        run(self) -> None
     """
 
     album_trouve = pyqtSignal(object)
@@ -31,12 +47,27 @@ class RechercheAlbum(QThread):
     etat = pyqtSignal(str)
 
     def __init__(self, metadonnees: MetadonneesAudio, parent=None) -> None:
-        """Initialise la recherche à partir des métadonnées fournies."""
+        """
+        Initialise la recherche à partir des métadonnées fournies.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+            parent : QWidget | None
+        Retour : None.
+        """
         super().__init__(parent)
         self._metadonnees = metadonnees
 
     def run(self) -> None:
-        """Récupère les détails de l'édition et les paroles de chaque piste."""
+        """
+        Récupère les détails de l'édition et les paroles de chaque piste.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         try:
             api = RechercheAPI()
             resultat = api.obtenir_album_complet(self._metadonnees)
@@ -73,15 +104,43 @@ class RechercheAlbum(QThread):
 
 
 class DialogueAlbum(QDialog):
-    """Présente les informations de l'album et les paroles sélectionnées.
+    """
+    Présente les informations de l'album et les paroles sélectionnées.
 
     Attributs : _recherche (RechercheAlbum), _paroles (dict[int, str]),
     _liste (QListWidget), _texte (QPlainTextEdit), _infos et _etat (QLabel),
     _fermer (QPushButton).
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        _paroles : dict[int, str]
+        _infos : QLabel
+        _liste : QListWidget
+        _texte : QPlainTextEdit
+        _etat : QLabel
+        _fermer : QPushButton
+        _recherche : RechercheAlbum
+    Prototypes déclarés :
+        __init__(self, metadonnees: MetadonneesAudio, parent=None) -> None
+        _afficher_album(self, resultat: dict) -> None
+        _recevoir_paroles(self, index: int, paroles: str) -> None
+        _afficher_paroles(self, index: int) -> None
+        _terminer(self) -> None
+        reject(self) -> None
+        closeEvent(self, evenement) -> None
     """
 
     def __init__(self, metadonnees: MetadonneesAudio, parent=None) -> None:
-        """Construit le dialogue et démarre les requêtes réseau."""
+        """
+        Construit le dialogue et démarre les requêtes réseau.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+            parent : QWidget | None
+        Retour : None.
+        """
         super().__init__(parent)
         self.setWindowTitle("Informations de l'album")
         self.resize(800, 520)
@@ -118,7 +177,14 @@ class DialogueAlbum(QDialog):
         self._recherche.start()
 
     def _afficher_album(self, resultat: dict) -> None:
-        """Affiche les détails et les pistes de l'édition trouvée."""
+        """
+        Affiche les détails et les pistes de l'édition trouvée.
+
+        Signature documentaire :
+        Arguments :
+            resultat : dict
+        Retour : None.
+        """
         album, details = resultat["album"], resultat["details"]
         labels = ", ".join(
             x.get("label", {}).get("name", "")
@@ -146,19 +212,41 @@ class DialogueAlbum(QDialog):
             self._liste.setCurrentRow(0)
 
     def _recevoir_paroles(self, index: int, paroles: str) -> None:
-        """Mémorise les paroles et actualise la sélection si nécessaire."""
+        """
+        Mémorise les paroles et actualise la sélection si nécessaire.
+
+        Signature documentaire :
+        Arguments :
+            index : int
+            paroles : str
+        Retour : None.
+        """
         self._paroles[index] = paroles
         if self._liste.currentRow() == index:
             self._afficher_paroles(index)
 
     def _afficher_paroles(self, index: int) -> None:
-        """Affiche les paroles de la piste sélectionnée."""
+        """
+        Affiche les paroles de la piste sélectionnée.
+
+        Signature documentaire :
+        Arguments :
+            index : int
+        Retour : None.
+        """
         self._texte.setPlainText(
             self._paroles.get(index, "Paroles en attente de recherche.")
         )
 
     def _terminer(self) -> None:
-        """Autorise la fermeture après la fin des requêtes."""
+        """
+        Autorise la fermeture après la fin des requêtes.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         self._fermer.setText("Fermer")
         self._fermer.setEnabled(True)
         for index in range(self._liste.count()):
@@ -167,7 +255,14 @@ class DialogueAlbum(QDialog):
             self._afficher_paroles(self._liste.currentRow())
 
     def reject(self) -> None:
-        """Demande l'interruption sans détruire un thread actif."""
+        """
+        Demande l'interruption sans détruire un thread actif.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         if self._recherche.isRunning():
             self._recherche.requestInterruption()
             self._fermer.setEnabled(False)
@@ -176,7 +271,14 @@ class DialogueAlbum(QDialog):
             super().reject()
 
     def closeEvent(self, evenement) -> None:
-        """Attend la fin de la requête avant d'autoriser la fermeture."""
+        """
+        Attend la fin de la requête avant d'autoriser la fermeture.
+
+        Signature documentaire :
+        Arguments :
+            evenement : événement Qt
+        Retour : None.
+        """
         if self._recherche.isRunning():
             self.reject()
             evenement.ignore()

@@ -16,6 +16,10 @@ Historique des versions :
 
 Auteurs : Alexandre BURIN, Nassim BERRANDOU
 Version : 1.1
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/tests_auto/test_extraction_metas.py
+Exécution : python -m src.tests_auto.test_extraction_metas
 """
 
 # Importation des modules
@@ -30,6 +34,11 @@ def test_extraction_metas() -> None:
 
     Cette fonction vérifie le bon fonctionnement de PlaylistAudioXSPFBuilder
     en construisant une playlist et en affichant son contenu.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
     """
     try:
         # Résolution du dossier de musique

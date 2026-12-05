@@ -24,6 +24,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.7
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/widgets/TableauMorceaux.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -57,10 +61,26 @@ from src.library.traitement.PisteAudioBuilder import PisteAudioBuilder
 
 
 class TableauGlissable(QTableWidget):
-    """Tableau permettant de glisser une piste vers une playlist."""
+    """
+    Tableau permettant de glisser une piste vers une playlist.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        Aucun déclaré.
+    Prototypes déclarés :
+        startDrag(self, supportedActions) -> None
+    """
 
     def startDrag(self, supportedActions) -> None:
-        """Transmet le chemin de la piste sélectionnée."""
+        """
+        Transmet le chemin de la piste sélectionnée.
+
+        Signature documentaire :
+        Arguments :
+            supportedActions : non annoté
+        Retour : None.
+        """
         cellule = self.item(self.currentRow(), 0)
         if cellule is None:
             return
@@ -87,6 +107,40 @@ class TableauMorceaux(QFrame):
         _compteur (QLabel) : Nombre de morceaux affichés.
         _tableau (QTableWidget) : Tableau des morceaux.
         _recherche (str) : Texte de recherche actuel.
+
+    Attributs de classe déclarés :
+        dossier_importe : pyqtSignal
+        playlist_exportee : pyqtSignal
+        piste_selectionnee : pyqtSignal
+        lecture_demandee : pyqtSignal
+    Attributs d’instance affectés dans la classe :
+        _pistes : list[PisteAudio]
+        _recherche : str
+        _playlist : list[PisteAudio] | None
+        _destination : Path | None
+        _disposition : QVBoxLayout
+        _titre : QLabel
+        _compteur : QLabel
+        _tableau : TableauGlissable
+    Prototypes déclarés :
+        __init__(self) -> None
+        _initialiser_interface(self) -> None
+        _importer_fichiers(self) -> None
+        _importer_dossier(self) -> None
+        _enregistrer_playlist(self, pistes: list[PisteAudio], destination: Path) -> None
+        enregistrer_playlist(self) -> None
+        _ajouter_pistes(self, fichiers: list[str]) -> None
+        _actualiser_tableau(self) -> None
+        actualiser_piste(self, piste: PisteAudio) -> None
+        filtrer_morceaux(self, recherche: str) -> None
+        afficher_categorie(self, categorie: str) -> None
+        _selectionner_piste(self) -> None
+        _demander_lecture(self, ligne: int, colonne: int) -> None
+        _formater_duree(duree: float | int) -> str
+        obtenir_pistes(self) -> list[PisteAudio]
+        afficher_playlist(self, nom: str, pistes: list[PisteAudio], destination: Path | None=None) -> None
+        obtenir_bibliotheque(self) -> list[PisteAudio]
+        importer_chemins(self, chemins: list[str]) -> list[PisteAudio]
     """
 
     # Déclaration des signaux
@@ -100,6 +154,11 @@ class TableauMorceaux(QFrame):
         Initialise la bibliothèque musicale.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         super().__init__()
 
@@ -125,6 +184,11 @@ class TableauMorceaux(QFrame):
         Initialise les composants de la bibliothèque.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         # Création du titre
         self._titre = QLabel("Morceaux")
@@ -209,6 +273,11 @@ class TableauMorceaux(QFrame):
         Ouvre une boîte de dialogue de sélection de fichiers.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         fichiers, _ = QFileDialog.getOpenFileNames(
             self,
@@ -225,6 +294,11 @@ class TableauMorceaux(QFrame):
         Explore récursivement un dossier sélectionné.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         dossier = QFileDialog.getExistingDirectory(
             self,
@@ -274,6 +348,12 @@ class TableauMorceaux(QFrame):
         :param pistes: Pistes à enregistrer, dans leur ordre actuel.
         :param destination: Chemin du fichier XSPF.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            pistes : list[PisteAudio]
+            destination : Path
+        Retour : None.
         """
         try:
             playlist = PlaylistAudioXSPF(self._titre.text() if self._playlist is not None else destination.stem, str(destination))
@@ -295,6 +375,11 @@ class TableauMorceaux(QFrame):
         Enregistre les pistes affichées dans un fichier XSPF.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         pistes = self.obtenir_pistes()
         if not pistes:
@@ -340,6 +425,11 @@ class TableauMorceaux(QFrame):
 
         :param fichiers: Liste des chemins des fichiers audio.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            fichiers : list[str]
+        Retour : None.
         """
         erreurs: list[str] = []
 
@@ -380,6 +470,11 @@ class TableauMorceaux(QFrame):
         Actualise le tableau selon les pistes et la recherche.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._tableau.setRowCount(0)
         duree_totale = 0
@@ -456,7 +551,14 @@ class TableauMorceaux(QFrame):
         self._compteur.setText(f"{nombre} morceau{pluriel} · {int(duree_totale // 60)} min")
 
     def actualiser_piste(self, piste: PisteAudio) -> None:
-        """Reconstruit le tableau et restaure la sélection si visible."""
+        """
+        Reconstruit le tableau et restaure la sélection si visible.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
+        """
         self._actualiser_tableau()
         for ligne in range(self._tableau.rowCount()):
             cellule = self._tableau.item(ligne, 0)
@@ -471,6 +573,11 @@ class TableauMorceaux(QFrame):
 
         :param recherche: Texte recherché par l'utilisateur.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            recherche : str
+        Retour : None.
         """
         self._recherche = recherche.strip().casefold()
         self._actualiser_tableau()
@@ -481,6 +588,11 @@ class TableauMorceaux(QFrame):
 
         :param categorie: Nom de la catégorie sélectionnée.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            categorie : str
+        Retour : None.
         """
         self._playlist = None
         self._destination = None
@@ -493,6 +605,11 @@ class TableauMorceaux(QFrame):
         Émet None lorsqu'aucune piste n'est sélectionnée.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         if not self._tableau.selectedItems():
             self.piste_selectionnee.emit(None)
@@ -512,6 +629,12 @@ class TableauMorceaux(QFrame):
         :param ligne: Indice de la ligne sélectionnée.
         :param colonne: Indice de la colonne sélectionnée.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            ligne : int
+            colonne : int
+        Retour : None.
         """
         cellule = self._tableau.item(ligne, 0)
 
@@ -526,6 +649,11 @@ class TableauMorceaux(QFrame):
 
         :param duree: Durée du morceau en secondes.
         :return: Durée formatée sous la forme MM:SS.
+
+        Signature documentaire :
+        Arguments :
+            duree : float | int
+        Retour : str.
         """
         minutes, secondes = divmod(int(duree), 60)
 
@@ -536,22 +664,50 @@ class TableauMorceaux(QFrame):
         Retourne les pistes de la bibliothèque musicale.
 
         :return: Copie de la liste des pistes importées.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : list[PisteAudio].
         """
         return (self._pistes if self._playlist is None else self._playlist).copy()
 
     def afficher_playlist(self, nom: str, pistes: list[PisteAudio], destination: Path | None = None) -> None:
-        """Affiche les pistes de la playlist et mémorise sa destination."""
+        """
+        Affiche les pistes de la playlist et mémorise sa destination.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            pistes : list[PisteAudio]
+            destination : Path | None
+        Retour : None.
+        """
         self._playlist = pistes
         self._destination = destination
         self._titre.setText(nom)
         self._actualiser_tableau()
 
     def obtenir_bibliotheque(self) -> list[PisteAudio]:
-        """Retourne toutes les pistes importées, indépendamment de la vue."""
+        """
+        Retourne toutes les pistes importées, indépendamment de la vue.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : list[PisteAudio].
+        """
         return self._pistes.copy()
 
     def importer_chemins(self, chemins: list[str]) -> list[PisteAudio]:
-        """Importe les chemins et retourne les pistes disponibles dans leur ordre."""
+        """
+        Importe les chemins et retourne les pistes disponibles dans leur ordre.
+
+        Signature documentaire :
+        Arguments :
+            chemins : list[str]
+        Retour : list[PisteAudio].
+        """
         self._ajouter_pistes(chemins)
         index = {Path(p.chemin_fichier).resolve(): p for p in self._pistes}
         return [index[Path(c).resolve()] for c in chemins if Path(c).resolve() in index]

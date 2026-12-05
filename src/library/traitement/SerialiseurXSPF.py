@@ -21,6 +21,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.0
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/SerialiseurXSPF.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -42,6 +46,18 @@ class SerialiseurXSPF:
 
     :pre: La playlist doit contenir au moins une piste pour être valide
           au sens du validateur en ligne https://validator.xspf.org/.
+
+    Attributs de classe déclarés :
+        NAMESPACE : str
+    Attributs d’instance affectés dans la classe :
+        Aucun déclaré.
+    Prototypes déclarés :
+        __init__(self) -> None
+        serialiser(self, playlist: PlaylistAudioXSPF, chemin_fichier: str | Path) -> None
+        _construire_arbre(self, playlist: PlaylistAudioXSPF) -> ET.ElementTree
+        _ajouter_piste(self, parent: ET.Element, piste: PisteAudio) -> None
+        _chemin_uri(self, chemin: str) -> str
+        _ecrire_fichier(self, arbre: ET.ElementTree, chemin: Path) -> None
     """
 
     # Namespace officiel du format XSPF
@@ -52,6 +68,11 @@ class SerialiseurXSPF:
         Initialise le sérialiseur XSPF.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         # Enregistrement du namespace par défaut pour éviter le préfixe ns0:
         ET.register_namespace("", self.NAMESPACE)
@@ -72,6 +93,12 @@ class SerialiseurXSPF:
         :raises ValueError: Si la playlist est vide.
         :raises OSError: Si l'écriture du fichier échoue (permission,
                          disque plein, chemin invalide, etc.).
+
+        Signature documentaire :
+        Arguments :
+            playlist : PlaylistAudioXSPF
+            chemin_fichier : str | Path
+        Retour : None.
         """
         # Vérification que la playlist contient au moins une piste
         if playlist.nombre_pistes == 0:
@@ -89,6 +116,11 @@ class SerialiseurXSPF:
 
         :param playlist: Playlist audio à transformer en arbre XML.
         :return: Arbre XML (ElementTree) représentant la playlist.
+
+        Signature documentaire :
+        Arguments :
+            playlist : PlaylistAudioXSPF
+        Retour : ET.ElementTree.
         """
         # Création de l'élément racine <playlist> avec le namespace
         racine = ET.Element(f"{{{self.NAMESPACE}}}playlist", attrib={"version": "1"})
@@ -117,6 +149,12 @@ class SerialiseurXSPF:
         :param parent: Élément parent <trackList> auquel ajouter la piste.
         :param piste: Piste audio à sérialiser.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            parent : ET.Element
+            piste : PisteAudio
+        Retour : None.
         """
 
         # Création de l'élément <track> pour la piste
@@ -147,10 +185,15 @@ class SerialiseurXSPF:
         Convertit un chemin d'accès en URI conforme au format XSPF.
 
         Le format XSPF impose que la localisation d'une piste soit une URI absolue.
-        Cette méthode convertit un chemin local (ex : C:\\Musique\\chanson.mp3) en URI (ex : file:///C:/Musique/chanson.mp3).
+        Cette méthode convertit un chemin local (ex : C:\Musique\chanson.mp3) en URI (ex : file:///C:/Musique/chanson.mp3).
 
         :param chemin: Chemin d'accès local du fichier audio.
         :return: URI correspondante au chemin d'accès.
+
+        Signature documentaire :
+        Arguments :
+            chemin : str
+        Retour : str.
         """
         return Path(chemin).resolve().as_uri()
 
@@ -166,6 +209,12 @@ class SerialiseurXSPF:
         :param chemin: Chemin de destination du fichier.
         :return: None. Aucune valeur n'est retournée.
         :raises OSError: Si l'écriture du fichier échoue.
+
+        Signature documentaire :
+        Arguments :
+            arbre : ET.ElementTree
+            chemin : Path
+        Retour : None.
         """
         # Indentation de l'arbre pour lisibilité
         ET.indent(arbre, space="  ")

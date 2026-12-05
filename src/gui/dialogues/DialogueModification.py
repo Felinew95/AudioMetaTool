@@ -1,7 +1,12 @@
-"""Module : DialogueModification.py
+"""
+Module : DialogueModification.py
 Description : Formulaire de modification des tags audio.
 Auteur : Nassim BERRANDOU
 Version : 1.0 (04/12/2026)
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/dialogues/DialogueModification.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 from PyQt5.QtWidgets import (QDialog, QFormLayout, QLineEdit,
                              QDialogButtonBox, QMessageBox, QLabel)
@@ -9,15 +14,34 @@ from src.library.donnees.PisteAudio import PisteAudio
 
 
 class DialogueModification(QDialog):
-    """Formulaire des tags modifiables.
+    """
+    Formulaire des tags modifiables.
 
     Attributs :
         _champs (dict[str, QLineEdit]) : Champs de saisie.
         _initiales (dict[str, str]) : Valeurs initiales.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        _champs : dict[str, QLineEdit]
+        _initiales : dict[str, str]
+    Prototypes déclarés :
+        __init__(self, piste: PisteAudio, parent=None) -> None
+        obtenir_modifications(self) -> dict[str, str]
+        accept(self) -> None
     """
 
     def __init__(self, piste: PisteAudio, parent=None) -> None:
-        """Initialise le formulaire pour la piste sélectionnée."""
+        """
+        Initialise le formulaire pour la piste sélectionnée.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+            parent : QWidget | None
+        Retour : None.
+        """
         super().__init__(parent)
         self.setWindowTitle("Modifier les métadonnées")
         self.setMinimumWidth(420)
@@ -52,12 +76,26 @@ class DialogueModification(QDialog):
         formulaire.addRow(boutons)
 
     def obtenir_modifications(self) -> dict[str, str]:
-        """Retourne uniquement les tags dont la valeur a changé."""
+        """
+        Retourne uniquement les tags dont la valeur a changé.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : dict[str, str].
+        """
         return {cle: champ.text().strip() for cle, champ in self._champs.items()
                 if champ.text().strip() != self._initiales[cle]}
 
     def accept(self) -> None:
-        """Valide les champs numériques avant de fermer le formulaire."""
+        """
+        Valide les champs numériques avant de fermer le formulaire.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         annee = self._champs["date"].text().strip()
         numero = self._champs["tracknumber"].text().strip()
         if ((annee and (not annee.isascii() or not annee.isdecimal()

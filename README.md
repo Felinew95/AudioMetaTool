@@ -16,6 +16,8 @@ Projet réalisé dans le cadre de la mineure Python de la L3 Informatique, anné
 | Alexandre BURIN | Modèle objet, configuration, architecture d'extraction (patron Builder), CLI, lecture audio et tests. |
 | Menaouer AMMARI | Extraction des métadonnées, exploration des dossiers, CLI, recherche par métadonnée et intégration des API externes. |
 
+La répartition détaillée des contributions est disponible dans [doc/rapport/repartition.md](doc/rapport/repartition.md).
+
 ## Fonctionnalités
 
 ### Fonctionnalités communes
@@ -178,6 +180,7 @@ AudioMetaTool/
 │   │   ├── styles/          # Thèmes QSS
 │   │   └── icones/          # Icônes SVG
 │   └── tests_auto/          # Tests et données de test
+├── LICENSE                 # Licence GNU GPL v3
 ├── requirements.txt
 └── README.md
 ```
@@ -227,4 +230,10 @@ La disponibilité et l'exhaustivité des résultats dépendent des services exte
 
 Les documents du projet sont organisés dans le dossier `doc/`. Les modules, classes et méthodes sont documentés dans le code source.
 
-Projet académique — L3 Informatique, 2026–2027. Les ressources et bibliothèques externes restent soumises à leurs licences respectives.
+La documentation technique générée avec Doxygen est destinée au dossier `doc/documentation/`.
+
+## Licence
+
+AudioMetaTool est distribué sous licence **GNU General Public License v3.0 (GPL-3.0-only)**. Le texte intégral de la licence figure dans le fichier [LICENSE](LICENSE).
+
+Les ressources et bibliothèques externes restent soumises à leurs licences respectives.

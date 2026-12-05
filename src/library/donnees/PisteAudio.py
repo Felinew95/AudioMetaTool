@@ -21,6 +21,10 @@ Versions :
 
 Auteur : Alexandre BURIN
 Version : 1.1
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/donnees/PisteAudio.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -37,6 +41,29 @@ class PisteAudio:
 
     Auteur : Alexandre BURIN
     Version : 1.1
+
+    Attributs de classe déclarés :
+        chemin_fichier : property
+        taille : property
+        metadonnees : property
+        pochette : property
+    Attributs d’instance affectés dans la classe :
+        _chemin_fichier : str
+        _taille : float | int
+        _metadonnees : MetadonneesAudio
+        _pochette : PochettePiste
+    Prototypes déclarés :
+        __init__(self, chemin_fichier: str, taille: float | int, metadonnees: MetadonneesAudio, pochette: PochettePiste) -> None
+        __str__(self) -> str
+        __eq__(self, valeur: object) -> bool
+        _get_chemin_fichier(self) -> str
+        _set_chemin_fichier(self, chemin_fichier: str) -> None
+        _get_taille(self) -> float | int
+        _set_taille(self, taille: float | int) -> None
+        _get_metadonnees(self) -> MetadonneesAudio
+        _set_metadonnees(self, metadonnees: MetadonneesAudio) -> None
+        _get_pochette(self) -> PochettePiste
+        _set_pochette(self, pochette: PochettePiste) -> None
     """
 
     def __init__(
@@ -54,6 +81,14 @@ class PisteAudio:
         :param metadonnees: Métadonnées textuelles du fichier audio.
         :param pochette: Pochette associée au fichier audio.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            chemin_fichier : str
+            taille : float | int
+            metadonnees : MetadonneesAudio
+            pochette : PochettePiste
+        Retour : None.
         """
         assert chemin_fichier, "Le chemin du fichier ne peut pas être vide"
         assert taille >= 0, "La taille du fichier ne peut pas être négatif"
@@ -69,6 +104,11 @@ class PisteAudio:
 
         :return: Chaîne contenant le chemin, la taille, les métadonnées
                  et la pochette du fichier audio.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         aff = "\nChemin du fichier : " + self._chemin_fichier
         aff += f"\nTaille : {self._taille:.2f} Mo\n"
@@ -87,6 +127,11 @@ class PisteAudio:
 
         :param valeur: Objet à comparer avec le fichier audio.
         :return: True si les deux fichiers audio sont égaux, False sinon.
+
+        Signature documentaire :
+        Arguments :
+            valeur : object
+        Retour : bool.
         """
         # Vérifie si l'objet est une instance de PochettePiste
         if not (isinstance(valeur, PisteAudio)):
@@ -105,6 +150,11 @@ class PisteAudio:
         Retourne le chemin d'accès au fichier audio.
 
         :return: Chemin du fichier audio.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         return self._chemin_fichier
 
@@ -115,6 +165,11 @@ class PisteAudio:
         :param chemin_fichier: Nouveau chemin du fichier audio.
         :return: None. Aucune valeur n'est retournée.
         :raises ValueError: Si le chemin fourni est vide.
+
+        Signature documentaire :
+        Arguments :
+            chemin_fichier : str
+        Retour : None.
         """
         if not chemin_fichier:
             raise ValueError("Le chemin du fichier ne peut pas être vide.")
@@ -125,6 +180,11 @@ class PisteAudio:
         Retourne la taille du fichier audio.
 
         :return: Taille du fichier audio.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : float | int.
         """
         return self._taille
 
@@ -135,6 +195,11 @@ class PisteAudio:
         :param taille: Nouvelle taille du fichier audio.
         :return: None. Aucune valeur n'est retournée.
         :raises ValueError: Si la taille fournie est négative.
+
+        Signature documentaire :
+        Arguments :
+            taille : float | int
+        Retour : None.
         """
         if taille < 0:
             raise ValueError("La taille du fichier ne peut pas être négative.")
@@ -145,6 +210,11 @@ class PisteAudio:
         Retourne les métadonnées textuelles du fichier audio.
 
         :return: Objet contenant les métadonnées du fichier audio.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : MetadonneesAudio.
         """
         return self._metadonnees
 
@@ -154,6 +224,11 @@ class PisteAudio:
 
         :param metadonnees: Nouvelles métadonnées du fichier audio.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+        Retour : None.
         """
         self._metadonnees = metadonnees
 
@@ -162,6 +237,11 @@ class PisteAudio:
         Retourne la pochette associée au fichier audio.
 
         :return: Objet représentant la pochette du fichier audio.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : PochettePiste.
         """
         return self._pochette
 
@@ -171,6 +251,11 @@ class PisteAudio:
 
         :param pochette: Nouvelle pochette du fichier audio.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            pochette : PochettePiste
+        Retour : None.
         """
         self._pochette = pochette
 

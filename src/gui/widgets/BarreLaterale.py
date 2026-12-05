@@ -21,6 +21,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.4
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/widgets/BarreLaterale.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -39,16 +43,40 @@ from PyQt5.QtWidgets import (
 
 
 class BoutonPlaylist(QPushButton):
-    """Bouton de navigation acceptant le dépôt d'une piste audio."""
+    """
+    Bouton de navigation acceptant le dépôt d'une piste audio.
+
+    Attributs de classe déclarés :
+        piste_deposee : pyqtSignal
+    Attributs d’instance affectés dans la classe :
+        Aucun déclaré.
+    Prototypes déclarés :
+        dragEnterEvent(self, evenement) -> None
+        dropEvent(self, evenement) -> None
+    """
     piste_deposee = pyqtSignal(str)
 
     def dragEnterEvent(self, evenement) -> None:
-        """Accepte uniquement les pistes provenant du tableau."""
+        """
+        Accepte uniquement les pistes provenant du tableau.
+
+        Signature documentaire :
+        Arguments :
+            evenement : événement Qt
+        Retour : None.
+        """
         if evenement.mimeData().hasFormat("application/x-audiometool-piste"):
             evenement.acceptProposedAction()
 
     def dropEvent(self, evenement) -> None:
-        """Transmet le chemin déposé."""
+        """
+        Transmet le chemin déposé.
+
+        Signature documentaire :
+        Arguments :
+            evenement : événement Qt
+        Retour : None.
+        """
         if evenement.mimeData().hasFormat("application/x-audiometool-piste"):
             chemin = bytes(evenement.mimeData().data("application/x-audiometool-piste")).decode("utf-8")
             self.piste_deposee.emit(chemin)
@@ -70,6 +98,35 @@ class BarreLaterale(QFrame):
         _recherche (QLineEdit) : Champ de recherche.
         _groupe_navigation (QButtonGroup) : Groupe des boutons.
         _bouton_theme (QPushButton) : Bouton de changement de thème.
+
+    Attributs de classe déclarés :
+        categorie_selectionnee : pyqtSignal
+        recherche_modifiee : pyqtSignal
+        playlist_demandee : pyqtSignal
+        ouverture_demandee : pyqtSignal
+        playlist_selectionnee : pyqtSignal
+        piste_deposee : pyqtSignal
+        theme_demande : pyqtSignal
+    Attributs d’instance affectés dans la classe :
+        _disposition : QVBoxLayout
+        _groupe_navigation : QButtonGroup
+        _icones_navigation : dict
+        _theme : str
+        _recherche : QLineEdit
+        _boutons_playlists : dict[str, QPushButton]
+        _zone_playlists : QVBoxLayout
+        _bouton_theme : QPushButton
+    Prototypes déclarés :
+        __init__(self) -> None
+        _initialiser_interface(self) -> None
+        _ajouter_section(self, nom: str) -> None
+        _creer_bouton_navigation(self, categorie: str) -> QPushButton
+        actualiser_theme(self, theme: str) -> None
+        ajouter_playlist(self, nom: str) -> None
+        selectionner_playlist(self, nom: str) -> None
+        indiquer_modification(self, nom: str, modifiee: bool) -> None
+        _associer_icone(self, bouton: QPushButton, nom: str) -> None
+        _appliquer_icone(self, bouton: QPushButton, nom: str) -> None
     """
 
     # Déclaration des signaux
@@ -86,6 +143,11 @@ class BarreLaterale(QFrame):
         Initialise la barre latérale de navigation.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         super().__init__()
 
@@ -113,6 +175,11 @@ class BarreLaterale(QFrame):
         Initialise les composants de la barre latérale.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         # Création du titre de l'application
         titre = QLabel("♫ AudioMetaTool")
@@ -188,6 +255,11 @@ class BarreLaterale(QFrame):
 
         :param nom: Nom de la section.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+        Retour : None.
         """
         titre = QLabel(nom)
         titre.setObjectName("titreSection")
@@ -200,6 +272,11 @@ class BarreLaterale(QFrame):
 
         :param categorie: Nom de la catégorie musicale.
         :return: Bouton de navigation créé.
+
+        Signature documentaire :
+        Arguments :
+            categorie : str
+        Retour : QPushButton.
         """
         bouton = QPushButton(categorie)
         bouton.setObjectName("boutonNavigation")
@@ -225,6 +302,11 @@ class BarreLaterale(QFrame):
 
         :param theme: Nom du thème actuellement utilisé.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            theme : str
+        Retour : None.
         """
         self._theme = theme
         for bouton, nom in self._icones_navigation.items():
@@ -237,7 +319,14 @@ class BarreLaterale(QFrame):
             self._bouton_theme.setAccessibleName("Activer le thème sombre")
 
     def ajouter_playlist(self, nom: str) -> None:
-        """Ajoute un bouton de playlist s'il n'existe pas déjà."""
+        """
+        Ajoute un bouton de playlist s'il n'existe pas déjà.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+        Retour : None.
+        """
         if nom in self._boutons_playlists:
             return
         bouton = BoutonPlaylist(nom)
@@ -253,15 +342,29 @@ class BarreLaterale(QFrame):
         self._boutons_playlists[nom] = bouton
 
     def selectionner_playlist(self, nom: str) -> None:
-        """Indique visuellement la playlist sélectionnée."""
+        """
+        Indique visuellement la playlist sélectionnée.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+        Retour : None.
+        """
         self._boutons_playlists[nom].setChecked(True)
 
     def indiquer_modification(self, nom: str, modifiee: bool) -> None:
-        """Indique si une playlist contient des modifications non sauvegardées.
+        """
+        Indique si une playlist contient des modifications non sauvegardées.
 
         :param nom: Nom de la playlist.
         :param modifiee: État des modifications.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            modifiee : bool
+        Retour : None.
         """
         bouton = self._boutons_playlists[nom]
         bouton.setText(nom + (" *" if modifiee else ""))
@@ -270,12 +373,28 @@ class BarreLaterale(QFrame):
         bouton.setToolTip(f"Playlist {etat}")
 
     def _associer_icone(self, bouton: QPushButton, nom: str) -> None:
-        """Associe une icône SVG au bouton de navigation."""
+        """
+        Associe une icône SVG au bouton de navigation.
+
+        Signature documentaire :
+        Arguments :
+            bouton : QPushButton
+            nom : str
+        Retour : None.
+        """
         self._icones_navigation[bouton] = nom
         self._appliquer_icone(bouton, nom)
 
     def _appliquer_icone(self, bouton: QPushButton, nom: str) -> None:
-        """Colore une icône selon le thème et l'état de sélection."""
+        """
+        Colore une icône selon le thème et l'état de sélection.
+
+        Signature documentaire :
+        Arguments :
+            bouton : QPushButton
+            nom : str
+        Retour : None.
+        """
         dossier = Path(__file__).resolve().parent.parent / "icones"
         moteur = QSvgRenderer(str(dossier / (nom + ".svg")))
         icone = QIcon()

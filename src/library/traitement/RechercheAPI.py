@@ -13,6 +13,10 @@ Historique des versions :
 
 Auteurs : Ammari Menaouer, Berrandou Nassim
 Version : 1.2
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/RechercheAPI.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -41,6 +45,22 @@ class RechercheAPI:
     """
     Classe permettant de rechercher des informations
     complémentaires sur une piste audio.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        _agent : str
+    Prototypes déclarés :
+        __init__(self, contact: str='') -> None
+        _requete(self, url: str, accept: str) -> tuple[bytes, str] | None
+        _requete_json(self, url: str, parametres: dict) -> dict | None
+        _connue(self, valeur: str) -> bool
+        rechercher_album(self, metadonnees: MetadonneesAudio) -> dict | None
+        rechercher_paroles(self, metadonnees: MetadonneesAudio) -> str | None
+        rechercher_album_direct(self, metadonnees: MetadonneesAudio) -> dict | None
+        obtenir_album_complet(self, metadonnees: MetadonneesAudio) -> dict | None
+        rechercher_pochette(self, id_album: str) -> PochettePiste | None
+        enrichir_piste(self, piste: PisteAudio) -> dict
     """
 
     def __init__(self, contact: str = "") -> None:
@@ -48,6 +68,11 @@ class RechercheAPI:
         Initialise le client des API.
 
         :param contact: Adresse de contact du projet.
+
+        Signature documentaire :
+        Arguments :
+            contact : str
+        Retour : None.
         """
         self._agent = "AudioMetaTool/1.0"
 
@@ -61,6 +86,12 @@ class RechercheAPI:
         :param url: Adresse de la ressource.
         :param accept: Type de contenu attendu.
         :return: Données et type MIME de la réponse, ou None.
+
+        Signature documentaire :
+        Arguments :
+            url : str
+            accept : str
+        Retour : tuple[bytes, str] | None.
         """
         for tentative in range(2):
             if url.startswith("https://musicbrainz.org/ws/2/"):
@@ -90,6 +121,12 @@ class RechercheAPI:
         :param url: Adresse de l'API.
         :param parametres: Paramètres de recherche.
         :return: Dictionnaire des résultats, ou None.
+
+        Signature documentaire :
+        Arguments :
+            url : str
+            parametres : dict
+        Retour : dict | None.
         """
         reponse = self._requete(url + "?" + urlencode(parametres), "application/json")
 
@@ -113,6 +150,11 @@ class RechercheAPI:
 
         :param valeur: Valeur de la métadonnée.
         :return: True si la valeur est connue, False sinon.
+
+        Signature documentaire :
+        Arguments :
+            valeur : str
+        Retour : bool.
         """
         return valeur.strip().lower() not in ("", "inconnu")
 
@@ -122,6 +164,11 @@ class RechercheAPI:
 
         :param metadonnees: Métadonnées de la piste.
         :return: Informations de l'album, ou None.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+        Retour : dict | None.
         """
         if not self._connue(metadonnees.titre):
             return None
@@ -196,6 +243,11 @@ class RechercheAPI:
 
         :param metadonnees: Métadonnées de la piste.
         :return: Paroles de la piste, ou None.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+        Retour : str | None.
         """
         if not self._connue(metadonnees.titre):
             return None
@@ -232,6 +284,11 @@ class RechercheAPI:
 
         :param metadonnees: Métadonnées de la piste audio.
         :return: Informations de l'album, ou None.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+        Retour : dict | None.
         """
         nom_album = metadonnees.album
         artiste = metadonnees.artiste_album
@@ -287,7 +344,14 @@ class RechercheAPI:
 
 
     def obtenir_album_complet(self, metadonnees: MetadonneesAudio) -> dict | None:
-        """Retourne les détails et pistes de l’album, sans les paroles."""
+        """
+        Retourne les détails et pistes de l’album, sans les paroles.
+
+        Signature documentaire :
+        Arguments :
+            metadonnees : MetadonneesAudio
+        Retour : dict | None.
+        """
         album = self.rechercher_album_direct(metadonnees)
         if not album:
             album = self.rechercher_album(metadonnees)
@@ -343,6 +407,11 @@ class RechercheAPI:
 
         :param id_album: Identifiant MusicBrainz de l'album.
         :return: Pochette de l'album, ou None.
+
+        Signature documentaire :
+        Arguments :
+            id_album : str
+        Retour : PochettePiste | None.
         """
         try:
             identifiant = str(UUID(id_album))
@@ -370,6 +439,11 @@ class RechercheAPI:
 
         :param piste: Piste audio à compléter.
         :return: Informations de l'album et paroles de la piste.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : dict.
         """
         album = self.rechercher_album(piste.metadonnees)
         paroles = self.rechercher_paroles(piste.metadonnees)

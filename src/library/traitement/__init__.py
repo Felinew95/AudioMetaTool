@@ -1,4 +1,6 @@
 """
+Module : __init__.py
+
 Package traitement : modules de traitement des fichiers audio.
 
 Expose les classes principales permettant d'explorer les fichiers audio,
@@ -20,4 +22,8 @@ Historique des versions :
 
 Auteurs : Alexandre BURIN, Nassim BERRANDOU
 Version : 1.2
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/__init__.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """

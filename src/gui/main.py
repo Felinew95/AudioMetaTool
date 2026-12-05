@@ -13,6 +13,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.0
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/main.py
+Exécution : python -m src.gui.main
 """
 
 # Importation des modules
@@ -31,6 +35,11 @@ def main() -> int:
     puis démarre la boucle événementielle de l'application.
 
     :return: Code de retour de l'application graphique.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : int.
     """
     application = QApplication(sys.argv)
     application.setApplicationName("AudioMetaTool")

@@ -10,6 +10,10 @@ Description :
 
 Auteur : Alexandre BURIN
 Version : 1.0
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/tests_auto/tests_classes.py
+Exécution : python -m src.tests_auto.tests_classes
 """
 
 # Importation des modules
@@ -35,6 +39,11 @@ def creer_playlist_csv(fichier: str = FICHIER_TEST_CLASSES) -> PlaylistAudioXSPF
     Retour :
         :return PlaylistAudioXSPF : Playlist contenant les pistes créées à
                                     partir des données du fichier CSV.
+
+    Signature documentaire :
+    Arguments :
+        fichier : str
+    Retour : PlaylistAudioXSPF.
     """
     # Création de la playlist
     p = PlaylistAudioXSPF(
@@ -100,6 +109,11 @@ def creation_3_pistes() -> tuple[
     Retour :
         :return tuple : Contient, dans l'ordre, les trois objets MetadonneesAudio,
                         les trois objets PisteAudio et les trois objets PochettePiste.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : tuple[MetadonneesAudio, MetadonneesAudio, MetadonneesAudio, PisteAudio, PisteAudio, PisteAudio, PochettePiste, PochettePiste, PochettePiste].
     """
     # Création de la piste 1
     pochette_1 = PochettePiste(
@@ -193,6 +207,11 @@ def test_pistes() -> None:
     afin de vérifier que des objets de contenus différents sont considérés
     comme différents et que des objets de contenus identiques sont considérés
     comme égaux.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
     """
     (
         metadonnees_1,
@@ -224,6 +243,11 @@ def test_playlist(p: PlaylistAudioXSPF) -> None:
 
     Retour :
         :return : None. Rien à retourner
+
+    Signature documentaire :
+    Arguments :
+        p : PlaylistAudioXSPF
+    Retour : None.
     """
     # Vérification du nombre de pistes
     assert p.nombre_pistes == len(p.pistes)

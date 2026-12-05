@@ -19,6 +19,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.5
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/widgets/PanneauMetadonnees.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -56,6 +60,30 @@ class PanneauMetadonnees(QFrame):
         _artiste (QLabel) : Nom de l'artiste.
         _champs (dict[str, QLabel]) : Libellés des métadonnées.
         _bouton_pochette (QPushButton) : Bouton de sauvegarde.
+
+    Attributs de classe déclarés :
+        metadonnees_modifiees : pyqtSignal
+        pochette_modifiee : pyqtSignal
+    Attributs d’instance affectés dans la classe :
+        _piste : PisteAudio | None
+        _champs : dict[str, QLabel]
+        _pochette : QLabel
+        _titre : QLabel
+        _artiste : QLabel
+        _bouton_modifier : QPushButton
+        _bouton_album : QPushButton
+        _bouton_pochette : QPushButton
+        _bouton_rechercher : QPushButton
+    Prototypes déclarés :
+        __init__(self) -> None
+        _initialiser_interface(self) -> None
+        afficher_piste(self, piste: PisteAudio | None) -> None
+        _afficher_album(self) -> None
+        _modifier_metadonnees(self) -> None
+        _afficher_pochette(self, piste: PisteAudio) -> None
+        _rechercher_pochette(self) -> None
+        _enregistrer_pochette(self) -> None
+        _formater_duree(duree: float | int) -> str
     """
 
     metadonnees_modifiees = pyqtSignal(object)
@@ -66,6 +94,11 @@ class PanneauMetadonnees(QFrame):
         Initialise le panneau de métadonnées.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         super().__init__()
 
@@ -84,6 +117,11 @@ class PanneauMetadonnees(QFrame):
         Crée les composants graphiques du panneau.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         disposition = QVBoxLayout(self)
         disposition.setContentsMargins(16, 16, 16, 16)
@@ -190,6 +228,11 @@ class PanneauMetadonnees(QFrame):
 
         :param piste: Piste audio sélectionnée ou None.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio | None
+        Retour : None.
         """
         self._piste = piste
         self._bouton_modifier.setEnabled(piste is not None)
@@ -231,12 +274,26 @@ class PanneauMetadonnees(QFrame):
         self._afficher_pochette(piste)
 
     def _afficher_album(self) -> None:
-        """Ouvre les informations Internet de la piste sélectionnée."""
+        """
+        Ouvre les informations Internet de la piste sélectionnée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         if self._piste is not None:
             DialogueAlbum(self._piste.metadonnees, self).exec_()
 
     def _modifier_metadonnees(self) -> None:
-        """Ouvre le formulaire et enregistre les tags modifiés."""
+        """
+        Ouvre le formulaire et enregistre les tags modifiés.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         piste = self._piste
         if piste is None:
             return
@@ -261,6 +318,11 @@ class PanneauMetadonnees(QFrame):
 
         :param piste: Piste audio sélectionnée.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
         """
         self._pochette.clear()
         image = QPixmap()
@@ -282,7 +344,14 @@ class PanneauMetadonnees(QFrame):
         self._bouton_rechercher.setEnabled(True)
 
     def _rechercher_pochette(self) -> None:
-        """Recherche, valide et enregistre une pochette manquante."""
+        """
+        Recherche, valide et enregistre une pochette manquante.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         piste = self._piste
         if piste is None:
             return
@@ -300,6 +369,11 @@ class PanneauMetadonnees(QFrame):
         Enregistre la pochette dans le dossier du fichier audio.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         if self._piste is None:
             return
@@ -354,6 +428,11 @@ class PanneauMetadonnees(QFrame):
 
         :param duree: Durée exprimée en secondes.
         :return: Durée formatée sous forme de chaîne.
+
+        Signature documentaire :
+        Arguments :
+            duree : float | int
+        Retour : str.
         """
         heures, reste = divmod(int(duree), 3600)
         minutes, secondes = divmod(reste, 60)

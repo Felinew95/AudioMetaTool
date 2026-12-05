@@ -21,6 +21,10 @@ Versions :
 
 Auteur : Alexandre BURIN
 Version : 1.1
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/donnees/PochettePiste.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 class PochettePiste:
@@ -33,6 +37,21 @@ class PochettePiste:
 
     Auteur : Alexandre BURIN
     Version : 1.1
+
+    Attributs de classe déclarés :
+        donnees : property
+        format_pochette : property
+    Attributs d’instance affectés dans la classe :
+        _donnees : bytes
+        _format_pochette : str
+    Prototypes déclarés :
+        __init__(self, donnees: bytes, format_pochette: str) -> None
+        __str__(self) -> str
+        __eq__(self, valeur: object) -> bool
+        _get_donnees(self) -> bytes
+        _set_donnees(self, donnees: bytes) -> None
+        _get_format_pochette(self) -> str
+        _set_format_pochette(self, format_pochette: str) -> None
     """
 
     def __init__(self, donnees: bytes, format_pochette: str) -> None:
@@ -43,6 +62,12 @@ class PochettePiste:
         :param format_pochette: Format de l'image de la pochette.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            donnees : bytes
+            format_pochette : str
+        Retour : None.
         """
         assert format_pochette, "Le format de la pochette ne peut pas être vide"
 
@@ -54,6 +79,11 @@ class PochettePiste:
         Retourne une représentation textuelle de la pochette.
 
         :return: Format de l'image de la pochette.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         return "Format de la pochette : " + self._format_pochette
 
@@ -65,6 +95,11 @@ class PochettePiste:
         :return: True si les références sont identiques ou si les deux
                  objets possèdent les mêmes données et le même format,
                  False sinon.
+
+        Signature documentaire :
+        Arguments :
+            valeur : object
+        Retour : bool.
         """
         # Vérifie si l'objet est une instance de PochettePiste
         if not isinstance(valeur, PochettePiste):
@@ -81,6 +116,11 @@ class PochettePiste:
         Retourne les données binaires de l'image.
 
         :return: Données binaires de la pochette.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : bytes.
         """
         return self._donnees
 
@@ -92,6 +132,11 @@ class PochettePiste:
         :return: None. Aucune valeur n'est retournée.
 
         :raise ValueError: Si les données de l'image sont vides.
+
+        Signature documentaire :
+        Arguments :
+            donnees : bytes
+        Retour : None.
         """
         self._donnees = donnees
 
@@ -100,6 +145,11 @@ class PochettePiste:
         Retourne le format de l'image de la pochette.
 
         :return: Format de l'image.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         return self._format_pochette
 
@@ -111,6 +161,11 @@ class PochettePiste:
         :return: None. Aucune valeur n'est retournée.
 
         :raise ValueError: Si le format de la pochette est vide.
+
+        Signature documentaire :
+        Arguments :
+            format_pochette : str
+        Retour : None.
         """
         if not format_pochette:
             raise ValueError("Le format de la pochette ne peut pas être vide.")

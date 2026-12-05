@@ -21,6 +21,10 @@ Historique des versions :
 
 Auteurs : Alexandre BURIN, Nassim BERRANDOU, Ammari Menaouer
 Version : 1.3
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/config/constantes.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -91,6 +95,11 @@ def trouver_dossier_musique() -> Path:
         2. src/tests_auto/ (fichiers audio de test versionnés)
 
     :return: Chemin du dossier à utiliser.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : Path.
     """
     if DOSSIER_MUSIQUE_TEST.is_dir():
         return DOSSIER_MUSIQUE_TEST

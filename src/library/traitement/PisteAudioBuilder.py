@@ -20,6 +20,10 @@ Historique des versions :
 
 Auteurs : Menaouer Ammari, Alexandre Burin
 Version : 1.2
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/PisteAudioBuilder.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -48,11 +52,32 @@ class PisteAudioBuilder:
     Formats pris en charge :
         - MP3
         - FLAC
+
+    Attributs de classe déclarés :
+        fichier : property
+    Attributs d’instance affectés dans la classe :
+        _fichier : NoneType
+        _extension : NoneType
+        _audio : NoneType
+    Prototypes déclarés :
+        __init__(self) -> None
+        _get_fichier(self) -> Path
+        _set_fichier(self, fichier: Path) -> None
+        _charger_fichier(self, fichier: Path)
+        _extraire_metadonnees(self) -> MetadonneesAudio
+        _extraire_pochette(self) -> PochettePiste | None
+        construire(self) -> PisteAudio
+        _lire_tag(tags: dict, cle: str, val_defaut: str) -> str
     """
 
     def __init__(self) -> None:
         """
         Initialise le constructeur
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._fichier = None
         self._extension = None
@@ -63,6 +88,11 @@ class PisteAudioBuilder:
         Retourne le chemin du fichier audio actuellement utilisé.
 
         :return: Chemin du fichier audio.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : Path.
         """
         return self._fichier
 
@@ -73,6 +103,11 @@ class PisteAudioBuilder:
         :param fichier: Nouveau chemin du fichier audio.
         :raises FileNotFoundError: Si le fichier n'existe pas.
         :raises ValueError: Si son extension n'est pas autorisée.
+
+        Signature documentaire :
+        Arguments :
+            fichier : Path
+        Retour : None.
         """
         self._charger_fichier(fichier)
 
@@ -83,6 +118,11 @@ class PisteAudioBuilder:
         :param fichier: Chemin du fichier audio à charger.
         :raises FileNotFoundError: Si le fichier n'existe pas.
         :raises ValueError: Si l'extension ou le format audio n'est pas reconnu.
+
+        Signature documentaire :
+        Arguments :
+            fichier : Path
+        Retour : None.
         """
         # Vérification de l'existence du fichier
         if not fichier.is_file():
@@ -122,6 +162,11 @@ class PisteAudioBuilder:
         sont absentes ou invalides.
 
         :return: Objet contenant les métadonnées extraites.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : MetadonneesAudio.
         """
         # Récupération des métadonnées
         tags: dict = self._audio.tags or {}
@@ -175,6 +220,11 @@ class PisteAudioBuilder:
 
         :return: Objet PochettePiste ou None si aucune image exploitable
                      n'est disponible.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : PochettePiste | None.
         """
 
         # Extraction des données en fonction de l'extension
@@ -209,6 +259,11 @@ class PisteAudioBuilder:
         du fichier afin de créer une nouvelle instance de PisteAudio.
 
         :return: Objet PisteAudio contenant les informations du fichier.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : PisteAudio.
         """
         # Récupération des métadonnées
         metadonnees: MetadonneesAudio = self._extraire_metadonnees()
@@ -238,6 +293,13 @@ class PisteAudioBuilder:
         :param cle: Clé de la métadonnée recherchée.
         :param val_defaut: Valeur retournée si la clé est absente.
         :return: Valeur de la métadonnée sous forme de chaîne de caractères.
+
+        Signature documentaire :
+        Arguments :
+            tags : dict
+            cle : str
+            val_defaut : str
+        Retour : str.
         """
 
         # Récupère les données liées à la clé

@@ -36,6 +36,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.10
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/FenetrePrincipale.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -87,6 +91,46 @@ class FenetrePrincipale(QMainWindow):
         _file_lecture (list[PisteAudio]) : Ordre de lecture.
         _playlists_modifiees (set[str]) : Playlists non sauvegardées.
         _raccourci_sauvegarde (QShortcut) : Raccourci Ctrl+S.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        _conteneur : QWidget
+        _theme : str
+        _piste_courante : PisteAudio | None
+        _piste_selectionnee : PisteAudio | None
+        _playlists_modifiees : set[str]
+        _playlists : dict[str, list[PisteAudio]]
+        _destinations : dict[str, Path]
+        _playlist_active : str | None
+        _file_lecture : list[PisteAudio]
+        _raccourci_sauvegarde : QShortcut
+        _barre_laterale : BarreLaterale
+        _bibliotheque : TableauMorceaux
+        _panneau_metadonnees : PanneauMetadonnees
+        _barre_lecture : BarreLecture
+    Prototypes déclarés :
+        __init__(self) -> None
+        _initialiser_interface(self) -> None
+        _actualiser_metadonnees(self, piste: PisteAudio) -> None
+        appliquer_theme(self, theme: str) -> None
+        _changer_theme(self) -> None
+        _changer_categorie(self, categorie: str) -> None
+        _lire_piste(self, piste: PisteAudio) -> None
+        _lire_precedent(self) -> None
+        _lire_suivant(self) -> None
+        _changer_piste(self, decalage: int) -> None
+        closeEvent(self, evenement: QCloseEvent) -> None
+        _selectionner_piste(self, piste: PisteAudio | None) -> None
+        _lire_selection(self) -> None
+        _nom_unique(self, nom: str) -> str
+        _creer_playlist(self) -> None
+        _playlist_defaut(self, pistes: list[PisteAudio], destination: Path) -> None
+        _afficher_playlist(self, nom: str) -> None
+        _ajouter_a_playlist(self, nom: str, chemin: str) -> None
+        _playlist_exportee(self, nom: str, pistes: list[PisteAudio], destination: Path) -> None
+        _ouvrir_playlist(self) -> None
+        _marquer_modification(self, nom: str, modifiee: bool) -> None
     """
 
     def __init__(self) -> None:
@@ -97,6 +141,11 @@ class FenetrePrincipale(QMainWindow):
         graphique utilisé par l'application.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         super().__init__()
 
@@ -139,6 +188,11 @@ class FenetrePrincipale(QMainWindow):
         et place le lecteur audio en bas de la fenêtre.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         # Création de la disposition principale
         disposition = QVBoxLayout(self._conteneur)
@@ -203,7 +257,14 @@ class FenetrePrincipale(QMainWindow):
         disposition.addWidget(self._barre_lecture)
 
     def _actualiser_metadonnees(self, piste: PisteAudio) -> None:
-        """Synchronise les vues et signale les playlists à réexporter."""
+        """
+        Synchronise les vues et signale les playlists à réexporter.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
+        """
         self._bibliotheque.actualiser_piste(piste)
         self._barre_lecture.actualiser_metadonnees(piste)
         for nom, pistes in self._playlists.items():
@@ -222,6 +283,11 @@ class FenetrePrincipale(QMainWindow):
         :raises OSError: Si la feuille de style est inaccessible.
         :raises RuntimeError: Si aucune application Qt n'est initialisée.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            theme : str
+        Retour : None.
         """
         # Vérification du thème
         if theme not in ("clair", "sombre"):
@@ -249,6 +315,11 @@ class FenetrePrincipale(QMainWindow):
         Alterne entre les thèmes clair et sombre.
 
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         if self._theme == "sombre":
             nouveau_theme = "clair"
@@ -263,6 +334,11 @@ class FenetrePrincipale(QMainWindow):
 
         :param categorie: Nom de la catégorie sélectionnée.
         :return: None. Aucune valeur n'est retournée.
+
+        Signature documentaire :
+        Arguments :
+            categorie : str
+        Retour : None.
         """
         self._playlist_active = None
         self._bibliotheque.afficher_categorie(categorie)
@@ -273,6 +349,11 @@ class FenetrePrincipale(QMainWindow):
 
         :param piste: Piste audio à lire.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
         """
         self._file_lecture = self._bibliotheque.obtenir_pistes()
         self._piste_courante = piste
@@ -283,6 +364,11 @@ class FenetrePrincipale(QMainWindow):
         Lance la lecture du morceau précédent.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._changer_piste(-1)
 
@@ -291,6 +377,11 @@ class FenetrePrincipale(QMainWindow):
         Lance la lecture du morceau suivant.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._changer_piste(1)
 
@@ -300,6 +391,11 @@ class FenetrePrincipale(QMainWindow):
 
         :param decalage: Déplacement dans la liste des pistes.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            decalage : int
+        Retour : None.
         """
         pistes = self._file_lecture
 
@@ -326,6 +422,11 @@ class FenetrePrincipale(QMainWindow):
 
         :param evenement: Événement de fermeture Qt.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            evenement : QCloseEvent
+        Retour : None.
         """
         if self._playlists_modifiees:
             noms = "\n".join(sorted(self._playlists_modifiees))
@@ -348,6 +449,11 @@ class FenetrePrincipale(QMainWindow):
 
         :param piste: Piste audio sélectionnée ou None.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio | None
+        Retour : None.
         """
         self._piste_selectionnee = piste
         self._barre_lecture.actualiser_selection(piste)
@@ -356,6 +462,11 @@ class FenetrePrincipale(QMainWindow):
         """
         Lance la lecture du morceau sélectionné.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         if self._piste_selectionnee is not None:
             self._lire_piste(self._piste_selectionnee)
@@ -364,7 +475,14 @@ class FenetrePrincipale(QMainWindow):
             self._barre_lecture.lire_piste(self._piste_courante)
 
     def _nom_unique(self, nom: str) -> str:
-        """Retourne un nom de playlist disponible."""
+        """
+        Retourne un nom de playlist disponible.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+        Retour : str.
+        """
         base, indice = nom, 2
         while nom in self._playlists:
             nom = f"{base} ({indice})"
@@ -372,7 +490,14 @@ class FenetrePrincipale(QMainWindow):
         return nom
 
     def _creer_playlist(self) -> None:
-        """Crée une playlist vide en mémoire."""
+        """
+        Crée une playlist vide en mémoire.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         nom, valide = QInputDialog.getText(self, "Nouvelle playlist", "Nom :")
         if valide and nom.strip():
             nom = self._nom_unique(nom.strip())
@@ -382,7 +507,15 @@ class FenetrePrincipale(QMainWindow):
             self._afficher_playlist(nom)
 
     def _playlist_defaut(self, pistes: list[PisteAudio], destination: Path) -> None:
-        """Constitue la playlist du dossier sans écrire sur le disque."""
+        """
+        Constitue la playlist du dossier sans écrire sur le disque.
+
+        Signature documentaire :
+        Arguments :
+            pistes : list[PisteAudio]
+            destination : Path
+        Retour : None.
+        """
         nom = "Playlist par défaut"
         if nom in self._playlists_modifiees:
             reponse = QMessageBox.question(
@@ -401,13 +534,28 @@ class FenetrePrincipale(QMainWindow):
             self._afficher_playlist(nom)
 
     def _afficher_playlist(self, nom: str) -> None:
-        """Affiche la playlist choisie dans la barre latérale."""
+        """
+        Affiche la playlist choisie dans la barre latérale.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+        Retour : None.
+        """
         self._playlist_active = nom
         self._barre_laterale.selectionner_playlist(nom)
         self._bibliotheque.afficher_playlist(nom, self._playlists[nom], self._destinations.get(nom))
 
     def _ajouter_a_playlist(self, nom: str, chemin: str) -> None:
-        """Ajoute la piste déposée, sans doublon."""
+        """
+        Ajoute la piste déposée, sans doublon.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            chemin : str
+        Retour : None.
+        """
         for piste in self._bibliotheque.obtenir_bibliotheque():
             if piste.chemin_fichier == chemin:
                 if piste not in self._playlists[nom]:
@@ -418,7 +566,16 @@ class FenetrePrincipale(QMainWindow):
                 return
 
     def _playlist_exportee(self, nom: str, pistes: list[PisteAudio], destination: Path) -> None:
-        """Référence une playlist sauvegardée dans la navigation."""
+        """
+        Référence une playlist sauvegardée dans la navigation.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            pistes : list[PisteAudio]
+            destination : Path
+        Retour : None.
+        """
         if self._playlist_active is not None:
             self._destinations[self._playlist_active] = destination
             self._marquer_modification(self._playlist_active, False)
@@ -431,7 +588,14 @@ class FenetrePrincipale(QMainWindow):
         self._afficher_playlist(nom)
 
     def _ouvrir_playlist(self) -> None:
-        """Charge les pistes locales d'un fichier XSPF dans leur ordre."""
+        """
+        Charge les pistes locales d'un fichier XSPF dans leur ordre.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
+        """
         fichier, _ = QFileDialog.getOpenFileName(self, "Ouvrir playlist", "", "Playlists XSPF (*.xspf)")
         if not fichier:
             return
@@ -473,11 +637,18 @@ class FenetrePrincipale(QMainWindow):
             QMessageBox.warning(self, "Erreur XSPF", str(erreur))
 
     def _marquer_modification(self, nom: str, modifiee: bool) -> None:
-        """Mémorise et affiche l'état de sauvegarde d'une playlist.
+        """
+        Mémorise et affiche l'état de sauvegarde d'une playlist.
 
         :param nom: Nom de la playlist.
         :param modifiee: État des modifications.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            modifiee : bool
+        Retour : None.
         """
         if modifiee:
             self._playlists_modifiees.add(nom)

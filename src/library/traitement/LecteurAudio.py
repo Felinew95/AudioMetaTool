@@ -25,6 +25,10 @@ Historique des versions :
 
 Auteurs : Menaouer Ammari, Alexandre Burin, Nassim BERRANDOU
 Version : 1.4
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/LecteurAudio.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -49,6 +53,26 @@ class LecteurAudio(Thread):
 
     :pre: La bibliothèque pygame doit être installée.
     :pre: Le fichier audio doit être accessible et dans un format pris en charge.
+
+    Attributs de classe déclarés :
+        fichier : property
+    Attributs d’instance affectés dans la classe :
+        _fichier : str
+        _arrete : bool
+        _en_pause : bool
+    Prototypes déclarés :
+        __init__(self, fichier: str) -> None
+        demarrer(self) -> None
+        est_en_lecture(self) -> bool
+        obtenir_position(self) -> float
+        regler_volume(self, volume: float) -> None
+        _get_fichier(self) -> str
+        _set_fichier(self, fichier: str) -> None
+        run(self) -> None
+        lire(self) -> None
+        pause(self) -> None
+        reprendre(self) -> None
+        arreter(self) -> None
     """
 
     def __init__(self, fichier: str) -> None:
@@ -57,6 +81,11 @@ class LecteurAudio(Thread):
 
         :param fichier (str): Chemin vers le fichier audio à lire.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            fichier : str
+        Retour : None.
         """
         super().__init__()
         self._fichier: str = fichier
@@ -70,6 +99,11 @@ class LecteurAudio(Thread):
         """
         Démarre la lecture sans bloquer le programme appelant.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._arrete = False
         self._en_pause = False
@@ -82,6 +116,11 @@ class LecteurAudio(Thread):
         Indique si une lecture audio est en cours.
 
         :return: True si le morceau est en cours de lecture.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : bool.
         """
         return pygame.mixer.music.get_busy()
 
@@ -90,6 +129,11 @@ class LecteurAudio(Thread):
         Retourne le temps de lecture écoulé en secondes.
 
         :return: Position de lecture en secondes.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : float.
         """
         return max(0, pygame.mixer.music.get_pos()) / 1000
 
@@ -99,6 +143,11 @@ class LecteurAudio(Thread):
 
         :param volume: Volume compris entre 0 et 1.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            volume : float
+        Retour : None.
         """
         pygame.mixer.music.set_volume(max(0.0, min(1.0, volume)))
 
@@ -107,6 +156,11 @@ class LecteurAudio(Thread):
         Retourne le chemin du fichier.
 
         :return: Chemin du fichier.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         return self._fichier
 
@@ -116,6 +170,11 @@ class LecteurAudio(Thread):
 
         :param fichier: Nouveau chemin du fichier.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            fichier : str
+        Retour : None.
         """
         self._fichier = fichier
 
@@ -125,6 +184,11 @@ class LecteurAudio(Thread):
 
         :return: Aucun retour.
         :rtype: None
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self.lire()
 
@@ -138,6 +202,11 @@ class LecteurAudio(Thread):
         ou par un appel à la méthode arreter().
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         try:
             # Initialisation de la lecture
@@ -160,6 +229,11 @@ class LecteurAudio(Thread):
         Met en pause la lecture du fichier audio.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._en_pause = True
         pygame.mixer.music.pause()
@@ -168,6 +242,11 @@ class LecteurAudio(Thread):
         """
         Reprend la lecture du fichier audio après une mise en pause.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._en_pause = False
         pygame.mixer.music.unpause()
@@ -176,6 +255,11 @@ class LecteurAudio(Thread):
         """
         Arrête définitivement la lecture du fichier audio en cours.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._arrete = True
         self._en_pause = False

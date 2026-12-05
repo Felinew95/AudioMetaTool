@@ -2,7 +2,7 @@
 Module : test_demo_avancement.py
 
 Description :
-    Test de démonstration pour le point d'avancement du 13/11.
+    Test d’intégration de la chaîne de traitement audio.
 
     Vérifie la chaîne complète du projet AudioMetaTool :
         1. Exploration d'un dossier (recherche MP3/FLAC)
@@ -20,6 +20,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.1
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/tests_auto/test_demo_avancement.py
+Exécution : python -m src.tests_auto.test_demo_avancement
 """
 
 # Importation des modules
@@ -33,7 +37,14 @@ from src.library.traitement.PlaylistAudioXSPFBuilder import PlaylistAudioXSPFBui
 from src.library.traitement.SerialiseurXSPF import SerialiseurXSPF
 
 def test_exploration() -> None:
-    """Vérifie que l'exploration trouve des fichiers audio."""
+    """
+    Vérifie que l'exploration trouve des fichiers audio.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
+    """
     dossier = trouver_dossier_musique()
     explorateur = ExplorateurAudio(dossier)
     fichiers = explorateur.extraire_fichiers_musique()
@@ -46,7 +57,14 @@ def test_exploration() -> None:
 
 
 def test_extraction() -> None:
-    """Vérifie l'extraction des métadonnées d'un fichier."""
+    """
+    Vérifie l'extraction des métadonnées d'un fichier.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
+    """
     dossier = trouver_dossier_musique()
     fichiers = ExplorateurAudio(dossier).extraire_fichiers_musique()
 
@@ -64,7 +82,14 @@ def test_extraction() -> None:
 
 
 def test_playlist() -> None:
-    """Vérifie la construction d'une playlist."""
+    """
+    Vérifie la construction d'une playlist.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
+    """
     dossier = trouver_dossier_musique()
     builder = PlaylistAudioXSPFBuilder(dossier, "Test", "test.xspf")
     playlist = builder.construire()
@@ -78,7 +103,14 @@ def test_playlist() -> None:
 
 
 def test_serialisation() -> None:
-    """Vérifie la sérialisation XSPF et sa structure."""
+    """
+    Vérifie la sérialisation XSPF et sa structure.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
+    """
     dossier = trouver_dossier_musique()
     builder = PlaylistAudioXSPFBuilder(dossier, "Test", NOM_PLAYLIST_TEST_AVANCEMENT)
     playlist = builder.construire()
@@ -97,7 +129,14 @@ def test_serialisation() -> None:
 
 
 def run_demo() -> None:
-    """Lance les 4 tests et affiche un rapport synthétique."""
+    """
+    Lance les 4 tests et affiche un rapport synthétique.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
+    """
     tests = [
         ("Exploration", test_exploration),
         ("Extraction métadonnées", test_extraction),

@@ -16,6 +16,10 @@ Historique des versions :
 
 Auteurs : Burin Alexandre, Ammari Menaouer
 Version : 1.3
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/cli/cli.py
+Exécution : python -m src.cli.cli
 """
 
 # Importation des modules
@@ -47,6 +51,24 @@ class InterfaceCLI:
     Cette classe permet d'analyser des fichiers audio, d'explorer des
     dossiers, de lire des fichiers audio et de modifier leurs tags
     à partir d'arguments fournis dans le terminal.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        _parser : ArgumentParser
+        _builderPisteAudio : PisteAudioBuilder
+        _builderPlaylist : PlaylistAudioXSPFBuilder
+        _lecteur : LecteurAudio
+    Prototypes déclarés :
+        __init__(self) -> None
+        _set_arguments(self) -> None
+        _analyser(self, fichier: Path) -> None
+        _explorer(self, dossier: Path, output: Path | None) -> None
+        _jouer(self, chemin: Path) -> None
+        _jouer_playlist(self, fichier: Path) -> None
+        _afficher_album(self, fichier: Path) -> None
+        _verifier_extension_fichier(self, chemin: Path) -> None
+        executer(self, arguments: list[str] | None=None) -> int
     """
 
     def __init__(self) -> None:
@@ -58,6 +80,11 @@ class InterfaceCLI:
         puis définit les arguments disponibles.
 
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         # Initialisation du parseur
         self._parser: ArgumentParser = ArgumentParser(
@@ -89,6 +116,11 @@ class InterfaceCLI:
         Les arguments principaux sont mutuellement exclusifs.
 
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         # Création d'un groupe d'arguments
         groupe = self._parser.add_mutually_exclusive_group(required=True)
@@ -122,6 +154,11 @@ class InterfaceCLI:
 
         :param fichier: Chemin du fichier audio à analyser.
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            fichier : Path
+        Retour : None.
         """
         # Attribution du fichier en cours
         self._builderPisteAudio.fichier = fichier
@@ -147,6 +184,12 @@ class InterfaceCLI:
         :return: None
         :raises ValueError: Si le fichier de sortie ne possède pas
                             l'extension '.xspf'.
+
+        Signature documentaire :
+        Arguments :
+            dossier : Path
+            output : Path | None
+        Retour : None.
         """
         # Création de la playlist
         if output is None:
@@ -182,6 +225,11 @@ class InterfaceCLI:
         :param chemin: Chemin du fichier audio à lire.
         :return: None
         :raises KeyboardInterrupt: Si la lecture est interrompue par l'utilisateur.
+
+        Signature documentaire :
+        Arguments :
+            chemin : Path
+        Retour : None.
         """
         # Affichage des métadonnées
         self._analyser(chemin)
@@ -204,7 +252,14 @@ class InterfaceCLI:
             raise
 
     def _jouer_playlist(self, fichier: Path) -> None:
-        """Lit les pistes locales XSPF dans leur ordre."""
+        """
+        Lit les pistes locales XSPF dans leur ordre.
+
+        Signature documentaire :
+        Arguments :
+            fichier : Path
+        Retour : None.
+        """
         ns = {"x": "http://xspf.org/ns/0/"}
         racine = ET.parse(fichier).getroot()
         if racine.tag != "{http://xspf.org/ns/0/}playlist":
@@ -227,7 +282,14 @@ class InterfaceCLI:
             raise ValueError("Aucune piste locale compatible")
 
     def _afficher_album(self, fichier: Path) -> None:
-        """Affiche les détails et recherche les paroles de toutes les pistes."""
+        """
+        Affiche les détails et recherche les paroles de toutes les pistes.
+
+        Signature documentaire :
+        Arguments :
+            fichier : Path
+        Retour : None.
+        """
         self._builderPisteAudio.fichier = fichier
         api = RechercheAPI()
         resultat = api.obtenir_album_complet(self._builderPisteAudio.construire().metadonnees)
@@ -249,6 +311,11 @@ class InterfaceCLI:
 
         :param chemin: Chemin à vérifier.
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            chemin : Path
+        Retour : None.
         """
         if not chemin.exists():
             raise ValueError("Le chemin n'existe pas")
@@ -271,6 +338,11 @@ class InterfaceCLI:
                           les arguments transmis au programme.
         :return: Code de retour de l'exécution (0 si succès, 1 si erreur,
                  130 si interruption).
+
+        Signature documentaire :
+        Arguments :
+            arguments : list[str] | None
+        Retour : int.
         """
 
         # Arguments par défaut
@@ -327,6 +399,11 @@ def main() -> int:
     Initialise et lance l'interface en ligne de commandes.
 
     :return: Code de retour de l'exécution du programme.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : int.
     """
     cli: InterfaceCLI = InterfaceCLI()
     return cli.executer()

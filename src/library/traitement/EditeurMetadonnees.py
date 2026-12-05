@@ -1,7 +1,12 @@
-"""Module : EditeurMetadonnees.py
+"""
+Module : EditeurMetadonnees.py
 Description : Écriture des tags MP3 et FLAC.
 Auteur : Nassim BERRANDOU
 Version : 1.0 (04/12/2026)
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/EditeurMetadonnees.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 from pathlib import Path
 from mutagen.mp3 import EasyMP3
@@ -12,17 +17,33 @@ from src.library.traitement.PisteAudioBuilder import PisteAudioBuilder
 
 
 class EditeurMetadonnees:
-    """Enregistre les tags modifiés sans remplacer les autres tags."""
+    """
+    Enregistre les tags modifiés sans remplacer les autres tags.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        Aucun déclaré.
+    Prototypes déclarés :
+        enregistrer(piste: PisteAudio, modifications: dict[str, str]) -> None
+    """
 
     @staticmethod
     def enregistrer(piste: PisteAudio, modifications: dict[str, str]) -> None:
-        """Écrit les tags puis actualise la piste existante.
+        """
+        Écrit les tags puis actualise la piste existante.
 
         :param piste: Piste audio à modifier.
         :param modifications: Dictionnaire des tags modifiés.
         :raises ValueError: Format ou tag non pris en charge.
         :raises OSError: Erreur d'accès au fichier.
         :return: None.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+            modifications : dict[str, str]
+        Retour : None.
         """
         fichier = Path(piste.chemin_fichier)
         autorises = {"title", "artist", "album", "genre", "date",

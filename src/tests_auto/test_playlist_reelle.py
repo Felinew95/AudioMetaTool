@@ -17,6 +17,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.2
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/tests_auto/test_playlist_reelle.py
+Exécution : python -m src.tests_auto.test_playlist_reelle
 """
 
 from pathlib import Path
@@ -26,7 +30,14 @@ from src.library.traitement.PlaylistAudioXSPFBuilder import PlaylistAudioXSPFBui
 from src.library.traitement.SerialiseurXSPF import SerialiseurXSPF
 
 def test_playlist_reelle() -> None:
-    """Génère une playlist XSPF à partir des fichiers audio disponibles."""
+    """
+    Génère une playlist XSPF à partir des fichiers audio disponibles.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
+    """
     dossier = trouver_dossier_musique()
 
     print(f"Dossier utilisé : {dossier}")

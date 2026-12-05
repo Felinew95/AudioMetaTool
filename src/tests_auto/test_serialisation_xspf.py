@@ -14,6 +14,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.0
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/tests_auto/test_serialisation_xspf.py
+Exécution : python -m src.tests_auto.test_serialisation_xspf
 """
 
 # Importation des modules
@@ -33,6 +37,11 @@ def test_serialisation_xspf() -> None:
     sa validation manuelle sur https://validator.xspf.org/.
 
     :return: None. Aucune valeur n'est retournée.
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
     """
     # Création de la playlist de test à partir du CSV
     playlist = creer_playlist_csv(FICHIER_TEST_CLASSES)

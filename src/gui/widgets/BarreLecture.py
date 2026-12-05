@@ -20,6 +20,10 @@ Historique des versions :
 
 Auteur : Nassim BERRANDOU
 Version : 1.5
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/gui/widgets/BarreLecture.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -75,6 +79,48 @@ class BarreLecture(QFrame):
         _progression (QProgressBar) : Progression de la lecture.
         _temps_ecoule (QLabel) : Temps de lecture écoulé.
         _temps_total (QLabel) : Durée totale affichée.
+
+    Attributs de classe déclarés :
+        precedent_demande : pyqtSignal
+        suivant_demande : pyqtSignal
+        lecture_selection_demandee : pyqtSignal
+    Attributs d’instance affectés dans la classe :
+        _piste : PisteAudio | None
+        _lecteur : LecteurAudio | None
+        _en_pause : bool
+        _volume : float
+        _duree : int
+        _theme : str
+        _lecture_active : bool
+        _dossier_icones : Path
+        _minuteur : QTimer
+        _pochette : QLabel
+        _titre : QLabel
+        _artiste : QLabel
+        _bouton_precedent : QPushButton
+        _bouton_lecture : QPushButton
+        _bouton_suivant : QPushButton
+        _icone_volume : QLabel
+        _temps_ecoule : QLabel
+        _temps_total : QLabel
+        _progression : QProgressBar
+    Prototypes déclarés :
+        __init__(self) -> None
+        _initialiser_interface(self) -> None
+        _creer_pixmap(self, nom: str, couleur: str, taille: int=24) -> QPixmap
+        _creer_icone(self, nom: str, couleur: str, taille: int=24) -> QIcon
+        appliquer_theme(self, theme: str) -> None
+        actualiser_metadonnees(self, piste: PisteAudio) -> None
+        actualiser_selection(self, piste: PisteAudio | None) -> None
+        lire_piste(self, piste: PisteAudio) -> None
+        _afficher_pochette(self, piste: PisteAudio) -> None
+        _afficher_icone_musique(self) -> None
+        _basculer_lecture(self) -> None
+        _actualiser_bouton(self, lecture: bool) -> None
+        _modifier_volume(self, valeur: int) -> None
+        _actualiser_progression(self) -> None
+        arreter(self) -> None
+        _formater_duree(duree: int) -> str
     """
 
     # Déclaration des signaux
@@ -87,6 +133,11 @@ class BarreLecture(QFrame):
         Initialise la barre de lecture.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         super().__init__()
 
@@ -120,6 +171,11 @@ class BarreLecture(QFrame):
         Construit les composants du lecteur audio.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         disposition = QHBoxLayout(self)
         disposition.setContentsMargins(16, 8, 16, 8)
@@ -237,6 +293,13 @@ class BarreLecture(QFrame):
         :param couleur: Couleur hexadécimale de l'icône.
         :param taille: Dimensions de l'icône en pixels.
         :return: Image de l'icône.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            couleur : str
+            taille : int
+        Retour : QPixmap.
         """
         chemin = self._dossier_icones / nom
         moteur = QSvgRenderer(str(chemin))
@@ -266,6 +329,13 @@ class BarreLecture(QFrame):
         :param couleur: Couleur de l'icône active.
         :param taille: Dimensions de l'icône en pixels.
         :return: Icône Qt.
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+            couleur : str
+            taille : int
+        Retour : QIcon.
         """
         icone = QIcon()
 
@@ -290,6 +360,11 @@ class BarreLecture(QFrame):
         :param theme: Nom du thème, clair ou sombre.
         :raises ValueError: Si le thème est inconnu.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            theme : str
+        Retour : None.
         """
         if theme not in ("clair", "sombre"):
             raise ValueError(f"Thème inconnu : {theme}")
@@ -321,7 +396,14 @@ class BarreLecture(QFrame):
             self._afficher_icone_musique()
 
     def actualiser_metadonnees(self, piste: PisteAudio) -> None:
-        """Actualise le titre et l'artiste sans relancer la lecture."""
+        """
+        Actualise le titre et l'artiste sans relancer la lecture.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
+        """
         if self._piste is not None and self._piste.chemin_fichier == piste.chemin_fichier:
             self._titre.setText(piste.metadonnees.titre)
             self._artiste.setText(piste.metadonnees.artiste)
@@ -333,6 +415,11 @@ class BarreLecture(QFrame):
 
         :param piste: Piste sélectionnée dans la bibliothèque.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio | None
+        Retour : None.
         """
         self._bouton_lecture.setEnabled(piste is not None or self._piste is not None)
 
@@ -342,6 +429,11 @@ class BarreLecture(QFrame):
 
         :param piste: Piste audio à lire.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
         """
         self.arreter()
 
@@ -396,6 +488,11 @@ class BarreLecture(QFrame):
 
         :param piste: Piste audio courante.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            piste : PisteAudio
+        Retour : None.
         """
         self._pochette.clear()
 
@@ -419,6 +516,11 @@ class BarreLecture(QFrame):
         Affiche une icône musicale en l'absence de pochette.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         couleur = "#FF6485" if self._theme == "sombre" else "#BD244B"
 
@@ -432,6 +534,11 @@ class BarreLecture(QFrame):
         du morceau sélectionné dans la bibliothèque.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         if self._lecteur is None:
             self.lecture_selection_demandee.emit()
@@ -455,6 +562,11 @@ class BarreLecture(QFrame):
 
         :param lecture: État actif de la lecture.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            lecture : bool
+        Retour : None.
         """
         self._lecture_active = lecture
 
@@ -474,6 +586,11 @@ class BarreLecture(QFrame):
 
         :param valeur: Volume compris entre 0 et 100.
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            valeur : int
+        Retour : None.
         """
         self._volume = valeur / 100
 
@@ -488,6 +605,11 @@ class BarreLecture(QFrame):
         suivant lorsque la lecture est terminée.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         if self._lecteur is None or self._en_pause:
             return
@@ -516,6 +638,11 @@ class BarreLecture(QFrame):
         Arrête la lecture audio et le minuteur.
 
         :return: Aucun retour.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : None.
         """
         self._minuteur.stop()
 
@@ -536,6 +663,11 @@ class BarreLecture(QFrame):
 
         :param duree: Durée exprimée en secondes.
         :return: Durée formatée.
+
+        Signature documentaire :
+        Arguments :
+            duree : int
+        Retour : str.
         """
         heures, reste = divmod(duree, 3600)
         minutes, secondes = divmod(reste, 60)

@@ -22,6 +22,10 @@ Historique des versions :
 
 Auteurs : Menaouer Ammari, Alexandre Burin
 Version : 1.2
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/PlaylistAudioXSPFBuilder.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importations des modules
@@ -39,6 +43,26 @@ class PlaylistAudioXSPFBuilder:
 
     Cette classe coordonne l'exploration des dossiers, l'extraction des
     métadonnées et des pochettes, ainsi que la création des objets PisteAudio.
+
+    Attributs de classe déclarés :
+        dossier : property
+        nom : property
+        chemin_playlist : property
+    Attributs d’instance affectés dans la classe :
+        _dossier : Path
+        _explorateur : ExplorateurAudio
+        _piste_builder : PisteAudioBuilder
+        _playlist : PlaylistAudioXSPF
+    Prototypes déclarés :
+        __init__(self, dossier: Path, nom: str, chemin_playlist: str) -> None
+        _get_dossier(self) -> Path
+        _set_dossier(self, dossier: Path) -> None
+        _get_nom(self) -> str
+        _set_nom(self, nom: str) -> None
+        _get_chemin_playlist(self) -> str
+        _set_chemin_playlist(self, chemin_playlist: str) -> None
+        construire(self) -> PlaylistAudioXSPF
+        _ajouter_piste(self, fichier: str) -> None
     """
 
     def __init__(self, dossier: Path, nom: str, chemin_playlist: str) -> None:
@@ -53,6 +77,13 @@ class PlaylistAudioXSPFBuilder:
         :param chemin_playlist: Chemin de destination de la playlist XSPF.
         :return: None
         :raises NotADirectoryError: Si le chemin indiqué n'est pas un dossier.
+
+        Signature documentaire :
+        Arguments :
+            dossier : Path
+            nom : str
+            chemin_playlist : str
+        Retour : None.
         """
         # Initialisation du dossier
         self._dossier: Path = dossier
@@ -75,6 +106,11 @@ class PlaylistAudioXSPFBuilder:
         Retourne le chemin du dossier contenant les fichiers audio.
 
         :return: Chemin du dossier source.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : Path.
         """
         return self._dossier
 
@@ -87,6 +123,11 @@ class PlaylistAudioXSPFBuilder:
         :param dossier: Nouveau chemin du dossier source.
         :return: None
         :raises NotADirectoryError: Si le chemin indiqué n'est pas un dossier.
+
+        Signature documentaire :
+        Arguments :
+            dossier : Path
+        Retour : None.
         """
         # Vérification du dossier
         if not dossier.is_dir():
@@ -100,6 +141,11 @@ class PlaylistAudioXSPFBuilder:
         Retourne le nom de la playlist.
 
         :return: Nom de la playlist.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         return self._playlist.nom
 
@@ -109,6 +155,11 @@ class PlaylistAudioXSPFBuilder:
 
         :param nom: Nouveau nom de la playlist.
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            nom : str
+        Retour : None.
         """
         self._playlist.nom = nom
 
@@ -117,6 +168,11 @@ class PlaylistAudioXSPFBuilder:
         Retourne le chemin de destination de la playlist.
 
         :return: Chemin de destination de la playlist XSPF.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : str.
         """
         return self._playlist.chemin_playlist
 
@@ -126,6 +182,11 @@ class PlaylistAudioXSPFBuilder:
 
         :param chemin_playlist: Nouveau chemin de destination de la playlist.
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            chemin_playlist : str
+        Retour : None.
         """
         self._playlist.chemin_playlist = chemin_playlist
 
@@ -137,6 +198,11 @@ class PlaylistAudioXSPFBuilder:
         correspondantes et les ajoute à la playlist.
 
         :return: Playlist XSPF contenant les pistes audio trouvées.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : PlaylistAudioXSPF.
         """
         # Récupération des fichiers musicaux
         fichiers: list[str] = self._explorateur.extraire_fichiers_musique()
@@ -156,6 +222,11 @@ class PlaylistAudioXSPFBuilder:
 
         :param fichier: Chemin du fichier audio à traiter.
         :return: None
+
+        Signature documentaire :
+        Arguments :
+            fichier : str
+        Retour : None.
         """
         try:
             # Mise à jour du fichier

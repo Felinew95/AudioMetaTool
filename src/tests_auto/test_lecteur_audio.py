@@ -21,6 +21,10 @@ Historique des versions :
 
 Auteurs : Alexandre BURIN, Nassim BERRANDOU
 Version : 1.4
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/tests_auto/test_lecteur_audio.py
+Exécution : python -m src.tests_auto.test_lecteur_audio
 """
 
 # Importation des modules
@@ -37,6 +41,11 @@ def _lister_fichiers_audio(dossier: Path) -> list[Path]:
 
     :param dossier: Dossier à parcourir.
     :return: Liste des chemins des fichiers audio trouvés.
+
+    Signature documentaire :
+    Arguments :
+        dossier : Path
+    Retour : list[Path].
     """
     return [
         f
@@ -54,6 +63,11 @@ def test_lecteur_audio() -> None:
     l'utilisateur appuie sur Entrée pour arrêter la lecture.
 
     :return: None
+
+    Signature documentaire :
+    Arguments :
+        Aucun argument explicite.
+    Retour : None.
     """
     # Résolution du dossier de musique
     dossier_audio = trouver_dossier_musique()

@@ -17,6 +17,10 @@ Historique des versions :
 
 Auteurs : Menaouer Ammari
 Version : 1.1
+Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Licence : GNU General Public License v3.0 (GPL-3.0-only)
+Compilation : python -m py_compile src/library/traitement/ExplorateurAudio.py
+Exécution : Module importé ; pas de lancement autonome prévu.
 """
 
 # Importation des modules
@@ -30,6 +34,15 @@ class ExplorateurAudio:
     La classe parcourt le dossier fourni ainsi que ses sous-dossiers.
     Elle identifie les fichiers possédant une extension autorisée et
     ignore les liens symboliques.
+
+    Attributs de classe déclarés :
+        Aucun déclaré.
+    Attributs d’instance affectés dans la classe :
+        _dossier : Path
+    Prototypes déclarés :
+        __init__(self, dossier: Path)
+        extraire_fichiers_musique(self) -> list[str]
+        _parcourir_dossier(self, dossier: Path, fichiers_audio: list[str]) -> None
     """
 
     def __init__(self, dossier: Path):
@@ -40,6 +53,11 @@ class ExplorateurAudio:
 
         :param dossier: Chemin du dossier à explorer.
         :raises NotADirectoryError: Si le chemin ne correspond pas à un dossier.
+
+        Signature documentaire :
+        Arguments :
+            dossier : Path
+        Retour : None.
         """
         self._dossier: Path = dossier
 
@@ -51,6 +69,11 @@ class ExplorateurAudio:
         sous-dossiers afin de constituer la liste des fichiers audio trouvés.
 
         :return: Liste des chemins des fichiers audio sous forme de chaînes.
+
+        Signature documentaire :
+        Arguments :
+            Aucun argument explicite.
+        Retour : list[str].
         """
 
         fichiers: list[str] = []
@@ -70,6 +93,12 @@ class ExplorateurAudio:
         :param dossier: Chemin du dossier actuellement exploré.
         :param fichiers_audio: Liste des fichiers audio déjà identifiés.
         :return: Liste actualisée des chemins des fichiers audio trouvés.
+
+        Signature documentaire :
+        Arguments :
+            dossier : Path
+            fichiers_audio : list[str]
+        Retour : None.
         """
 
         # Parcours du dossier
