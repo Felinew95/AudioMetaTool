@@ -22,9 +22,11 @@ Historique des versions :
 
     - 1.7 (04/12/2026) : Retouches ergonomiques et visuelles.
 
+    - 1.8 (05/12/2026) : Navigation par album, artiste et genre.
+
 Auteur : Nassim BERRANDOU
-Version : 1.7
-Révision documentaire : 05/12/2026 (sans modification fonctionnelle).
+Version : 1.8
+Révision documentaire : 05/12/2026.
 Licence : GNU General Public License v3.0 (GPL-3.0-only)
 Compilation : python -m py_compile src/gui/widgets/TableauMorceaux.py
 Exécution : Module importé ; pas de lancement autonome prévu.
@@ -118,6 +120,11 @@ class TableauMorceaux(QFrame):
         _recherche : str
         _playlist : list[PisteAudio] | None
         _destination : Path | None
+        _categorie : str
+        _groupe : str | None
+        _groupes : QTableWidget
+        _retour : QPushButton
+        _bouton_export : QPushButton
         _disposition : QVBoxLayout
         _titre : QLabel
         _compteur : QLabel
@@ -131,6 +138,11 @@ class TableauMorceaux(QFrame):
         enregistrer_playlist(self) -> None
         _ajouter_pistes(self, fichiers: list[str]) -> None
         _actualiser_tableau(self) -> None
+        _cle_groupe(self, piste: PisteAudio) -> str
+        _correspond_recherche(self, piste: PisteAudio) -> bool
+        _actualiser_groupes(self) -> None
+        _ouvrir_groupe(self, ligne: int, colonne: int) -> None
+        _retour_groupes(self) -> None
         actualiser_piste(self, piste: PisteAudio) -> None
         filtrer_morceaux(self, recherche: str) -> None
         afficher_categorie(self, categorie: str) -> None
@@ -171,6 +183,8 @@ class TableauMorceaux(QFrame):
         self._recherche: str = ""
         self._playlist: list[PisteAudio] | None = None
         self._destination: Path | None = None
+        self._categorie: str = "Morceaux"
+        self._groupe: str | None = None
 
         # Création de la disposition principale
         self._disposition = QVBoxLayout(self)
@@ -220,9 +234,30 @@ class TableauMorceaux(QFrame):
         bouton_export.setAccessibleName("Enregistrer les pistes au format XSPF")
         bouton_export.clicked.connect(self.enregistrer_playlist)
         actions.addWidget(bouton_export)
+        self._bouton_export = bouton_export
         actions.addStretch()
 
         self._disposition.addLayout(actions)
+
+        self._retour = QPushButton("Retour aux catégories")
+        self._retour.clicked.connect(self._retour_groupes)
+        self._disposition.addWidget(self._retour)
+        self._retour.hide()
+
+        self._groupes = QTableWidget(0, 2)
+        self._groupes.setAccessibleName("Liste des catégories musicales")
+        self._groupes.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self._groupes.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self._groupes.setSelectionMode(QAbstractItemView.SingleSelection)
+        self._groupes.setAlternatingRowColors(True)
+        self._groupes.setShowGrid(False)
+        self._groupes.verticalHeader().hide()
+        self._groupes.verticalHeader().setDefaultSectionSize(56)
+        self._groupes.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
+        self._groupes.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        self._groupes.cellActivated.connect(self._ouvrir_groupe)
+        self._disposition.addWidget(self._groupes, 1)
+        self._groupes.hide()
 
         # Création du tableau
         self._tableau = TableauGlissable()
@@ -388,7 +423,7 @@ class TableauMorceaux(QFrame):
             )
             return
 
-        nom = self._titre.text() if self._playlist is not None else "bibliotheque"
+        nom = self._titre.text() if self._playlist is not None else (self._groupe or "bibliotheque")
         for caractere in '<>:"/\\|?*':
             nom = nom.replace(caractere, "_")
         nom = nom.strip().rstrip(".") or "playlist"
@@ -476,23 +511,22 @@ class TableauMorceaux(QFrame):
             Aucun argument explicite.
         Retour : None.
         """
+        vue_groupes = self._categorie != "Morceaux" and self._groupe is None
+        self._groupes.setVisible(vue_groupes)
+        self._tableau.setVisible(not vue_groupes)
+        self._retour.setVisible(self._groupe is not None)
+        self._bouton_export.setEnabled(not vue_groupes)
         self._tableau.setRowCount(0)
+        if vue_groupes:
+            self.piste_selectionnee.emit(None)
+            self._actualiser_groupes()
+            return
         duree_totale = 0
 
         for piste in self.obtenir_pistes():
             metas = piste.metadonnees
 
-            # Recherche dans les métadonnées
-            informations = " ".join(
-                [
-                    metas.titre,
-                    metas.artiste,
-                    metas.album,
-                    metas.genre,
-                ]
-            ).casefold()
-
-            if self._recherche not in informations:
+            if not self._correspond_recherche(piste):
                 continue
 
             # Création d'une nouvelle ligne
@@ -584,7 +618,7 @@ class TableauMorceaux(QFrame):
 
     def afficher_categorie(self, categorie: str) -> None:
         """
-        Actualise le titre de la catégorie musicale.
+        Affiche la bibliothèque ou la liste des groupes de la catégorie.
 
         :param categorie: Nom de la catégorie sélectionnée.
         :return: None. Aucune valeur n'est retournée.
@@ -596,8 +630,56 @@ class TableauMorceaux(QFrame):
         """
         self._playlist = None
         self._destination = None
+        self._categorie = categorie
+        self._groupe = None
         self._titre.setText(categorie)
         self._actualiser_tableau()
+
+    def _cle_groupe(self, piste: PisteAudio) -> str:
+        """Retourne le nom du groupe (str) de la piste (PisteAudio)."""
+        metas = piste.metadonnees
+        if self._categorie == "Albums":
+            return metas.album.strip() or "Album inconnu"
+        if self._categorie == "Artistes":
+            return metas.artiste.strip() or "Artiste inconnu"
+        return metas.genre.strip() or "Genre inconnu"
+
+    def _correspond_recherche(self, piste: PisteAudio) -> bool:
+        """Indique (bool) si la piste (PisteAudio) correspond à la recherche."""
+        metas = piste.metadonnees
+        informations = " ".join((metas.titre, metas.artiste, metas.album, metas.genre))
+        return self._recherche in informations.casefold()
+
+    def _actualiser_groupes(self) -> None:
+        """Affiche les groupes et leurs nombres de pistes correspondant à la recherche."""
+        groupes: dict[str, int] = {}
+        for piste in self._pistes:
+            if self._correspond_recherche(piste):
+                nom = self._cle_groupe(piste)
+                groupes[nom] = groupes.get(nom, 0) + 1
+        self._groupes.setRowCount(0)
+        self._groupes.setHorizontalHeaderLabels([self._categorie, "Morceaux"])
+        for nom, nombre in sorted(groupes.items(), key=lambda element: element[0].casefold()):
+            ligne = self._groupes.rowCount()
+            self._groupes.insertRow(ligne)
+            self._groupes.setItem(ligne, 0, QTableWidgetItem(nom))
+            self._groupes.setItem(ligne, 1, QTableWidgetItem(str(nombre)))
+        self._compteur.setText(f"{len(groupes)} · Double-cliquez ou appuyez sur Entrée pour ouvrir")
+
+    def _ouvrir_groupe(self, ligne: int, colonne: int) -> None:
+        """Ouvre le groupe de la ligne (int) activée, quelle que soit la colonne (int)."""
+        cellule = self._groupes.item(ligne, 0)
+        if cellule is None:
+            return
+        self._groupe = cellule.text()
+        self._titre.setText(f"{self._categorie} — {self._groupe}")
+        self._actualiser_tableau()
+        self._tableau.setFocus()
+
+    def _retour_groupes(self) -> None:
+        """Revient à la liste des groupes de la catégorie active."""
+        self.afficher_categorie(self._categorie)
+        self._groupes.setFocus()
 
     def _selectionner_piste(self) -> None:
         """
@@ -670,7 +752,13 @@ class TableauMorceaux(QFrame):
             Aucun argument explicite.
         Retour : list[PisteAudio].
         """
-        return (self._pistes if self._playlist is None else self._playlist).copy()
+        if self._playlist is not None:
+            return self._playlist.copy()
+        if self._categorie == "Morceaux":
+            return self._pistes.copy()
+        if self._groupe is None:
+            return []
+        return [piste for piste in self._pistes if self._cle_groupe(piste) == self._groupe]
 
     def afficher_playlist(self, nom: str, pistes: list[PisteAudio], destination: Path | None = None) -> None:
         """
@@ -683,6 +771,8 @@ class TableauMorceaux(QFrame):
             destination : Path | None
         Retour : None.
         """
+        self._categorie = "Morceaux"
+        self._groupe = None
         self._playlist = pistes
         self._destination = destination
         self._titre.setText(nom)
