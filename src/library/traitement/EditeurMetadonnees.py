@@ -8,6 +8,7 @@ Licence : GNU General Public License v3.0 (GPL-3.0-only)
 Compilation : python -m py_compile src/library/traitement/EditeurMetadonnees.py
 Exécution : Module importé ; pas de lancement autonome prévu.
 """
+
 from pathlib import Path
 from mutagen.mp3 import EasyMP3
 from mutagen.flac import FLAC

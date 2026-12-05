@@ -1,6 +1,6 @@
 # AudioMetaTool
 
-<img width="460" alt="Logo AudioMetaTool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
+<img alt="Logo AudioMetaTool" src="https://github.com/user-attachments/assets/8785fc71-e57a-495f-bcaf-9b6325e203c7" />
 
 AudioMetaTool est une application Python permettant d'extraire, de consulter et de modifier les métadonnées des fichiers audio **MP3** et **FLAC**, de gérer des playlists au format **XSPF** (XML Shareable Playlist Format) et de lire des morceaux de musique.
 
@@ -10,11 +10,52 @@ Projet réalisé dans le cadre de la mineure Python de la L3 Informatique, anné
 
 ## Membres du projet
 
-| Membre | Contributions |
-|---|---|
-| Nassim BERRANDOU | Sérialisation XSPF, création et gestion des playlists, développement du GUI, tests et documentation. |
-| Alexandre BURIN | Modèle objet, configuration, architecture d'extraction (patron Builder), CLI, lecture audio et tests. |
-| Menaouer AMMARI | Extraction des métadonnées, exploration des dossiers, CLI, recherche par métadonnée et intégration des API externes. |
+### Nassim BERRANDOU
+
+**Rôle principal :** développement de l'interface graphique et sérialisation XSPF.
+
+- Conception de l'interface graphique avec PyQt5 : fenêtre principale, navigation, bibliothèque musicale, panneau de métadonnées et lecteur intégré.
+- Réalisation des thèmes clair et sombre, des icônes et des améliorations d'accessibilité.
+- Importation des fichiers et dossiers, recherche dans la bibliothèque et affichage des emplacements.
+- Gestion graphique des playlists : création, glisser-déposer, sauvegarde et réouverture des fichiers XSPF.
+- Développement de `SerialiseurXSPF` : génération XML, URI des fichiers et durées en millisecondes.
+- Développement de `EditeurMetadonnees` et de la boîte de dialogue de modification des tags MP3 et FLAC.
+- Affichage et sauvegarde des pochettes, recherche sur Internet et validation par l'utilisateur.
+- Intégration graphique des informations d'album et des paroles ; contribution à `RechercheAPI` pour la recherche directe d'albums.
+- Adaptation de `LecteurAudio` aux commandes de lecture non bloquantes du GUI.
+- Tests de sérialisation, de playlists réelles et contribution aux tests d'extraction.
+- Harmonisation des imports, documentation du code, README et document de répartition.
+
+### Alexandre BURIN
+
+**Rôle principal :** modèle objet, configuration et développement de la CLI.
+
+- Conception des classes `MetadonneesAudio`, `PisteAudio`, `PlaylistAudioXSPF` et `PochettePiste`, avec encapsulation des données, propriétés, validations et représentations textuelles.
+- Mise en place de `PisteAudioBuilder` et contribution à `PlaylistAudioXSPFBuilder` avec le patron Builder.
+- Centralisation de la configuration dans `src/config/constantes.py` : extensions autorisées, chemins, noms de playlists, délais et adresses des API.
+- Développement des fonctions utilitaires, notamment `convertir_duree()` pour afficher les durées et `lire_fichier()` pour les ressources textuelles.
+- Modification des chemins relatifs du projet et centralisation de la résolution du dossier musical avec fallback automatique.
+- Gestion de l'affichage de la durée totale des playlists et conversion des durées en heures, minutes et secondes.
+- Développement de l'interface en ligne de commande `InterfaceCLI` avec Menaouer AMMARI : analyse des fichiers, exploration des dossiers, génération des playlists, lecture et affichage des albums.
+- Contribution au lecteur audio `LecteurAudio`, notamment avec pygame, l'exécution dans un thread et les commandes de lecture.
+- Ajout des tests des classes du modèle objet, de l'extraction des métadonnées et du lecteur audio.
+- Organisation des fichiers de test CSV et des playlists générées dans `src/tests_auto/`.
+- Documentation des classes, méthodes et modules développés.
+
+### Menaouer AMMARI
+
+**Rôle principal :** extraction des métadonnées, exploration des fichiers et intégration des API externes.
+
+- Développement de `ExplorateurAudio` pour le parcours récursif des dossiers.
+- Extraction des métadonnées MP3 et FLAC avec Mutagen et récupération des pochettes intégrées.
+- Contribution aux classes `PisteAudioBuilder` et `PlaylistAudioXSPFBuilder`.
+- Développement du lecteur audio avec pygame, en collaboration avec Alexandre BURIN et Nassim BERRANDOU.
+- Développement de l'interface en ligne de commande avec Alexandre BURIN, notamment les traitements et recherches par métadonnées.
+- Développement de `RechercheAPI` : identification des albums avec MusicBrainz, récupération des pochettes avec Cover Art Archive et recherche des paroles avec LRCLIB.
+- Définition des arguments `argparse`, des options de la CLI et des traitements associés aux commandes.
+- Gestion des erreurs réseau et tests automatiques des recherches API avec réponses simulées.
+- Documentation des modules développés.
+- Création du diagramme de Gantt du projet.
 
 La répartition détaillée des contributions est disponible dans [doc/rapport/repartition.md](doc/rapport/repartition.md).
 
@@ -70,13 +111,13 @@ Installer les dépendances :
 python -m pip install -r requirements.txt
 ```
 
-| Bibliothèque | Utilisation |
-|---|---|
-| mutagen | Extraction et modification des métadonnées audio |
-| pygame | Lecture audio |
-| pandas | Exploitation des données CSV de test |
-| PyQt5 | Interface graphique |
-| PyQt5-sip | Liaison entre Python et Qt |
+| Bibliothèque | Utilisation                                        |
+| ------------- | -------------------------------------------------- |
+| mutagen       | Extraction et modification des métadonnées audio |
+| pygame        | Lecture audio                                      |
+| pandas        | Exploitation des données CSV de test              |
+| PyQt5         | Interface graphique                                |
+| PyQt5-sip     | Liaison entre Python et Qt                         |
 
 Les versions des dépendances sont fixées dans `requirements.txt`. Toutes les commandes suivantes sont à exécuter depuis la racine du projet.
 
@@ -103,16 +144,16 @@ Afficher l'aide :
 python -m src.cli.cli -h
 ```
 
-| Option | Description |
-|---|---|
-| `-h`, `--help` | Afficher l'aide |
-| `-f`, `--file` | Analyser un fichier audio |
-| `-d`, `--directory` | Explorer un dossier et générer une playlist |
-| `-o`, `--output` | Choisir le fichier XSPF de sortie (avec `-d`) |
-| `-p`, `--play` | Lire un fichier audio ou une playlist XSPF |
-| `--modifier` | Modifier les métadonnées d'un fichier audio |
-| `--tag CLE=VALEUR` | Indiquer un tag à modifier (option répétable) |
-| `--album` | Consulter les informations et les paroles d'un album |
+| Option                  | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `-h`, `--help`      | Afficher l'aide                                      |
+| `-f`, `--file`      | Analyser un fichier audio                            |
+| `-d`, `--directory` | Explorer un dossier et générer une playlist        |
+| `-o`, `--output`    | Choisir le fichier XSPF de sortie (avec `-d`)      |
+| `-p`, `--play`      | Lire un fichier audio ou une playlist XSPF           |
+| `--modifier`          | Modifier les métadonnées d'un fichier audio        |
+| `--tag CLE=VALEUR`    | Indiquer un tag à modifier (option répétable)     |
+| `--album`             | Consulter les informations et les paroles d'un album |
 
 ### Exemples
 
@@ -200,14 +241,14 @@ python -m src.tests_auto.test_lecteur_audio
 python -m unittest src.tests_auto.test_recherche_api
 ```
 
-| Script | Objet du test |
-|---|---|
-| `tests_classes.py` | Classes du modèle objet |
-| `test_extraction_metas.py` | Extraction des métadonnées |
-| `test_serialisation_xspf.py` | Sérialisation XSPF à partir de données CSV |
-| `test_playlist_reelle.py` | Construction de playlists à partir de fichiers audio |
-| `test_lecteur_audio.py` | Lecture audio |
-| `test_recherche_api.py` | Recherches API avec réponses simulées |
+| Script                         | Objet du test                                         |
+| ------------------------------ | ----------------------------------------------------- |
+| `tests_classes.py`           | Classes du modèle objet                              |
+| `test_extraction_metas.py`   | Extraction des métadonnées                          |
+| `test_serialisation_xspf.py` | Sérialisation XSPF à partir de données CSV         |
+| `test_playlist_reelle.py`    | Construction de playlists à partir de fichiers audio |
+| `test_lecteur_audio.py`      | Lecture audio                                         |
+| `test_recherche_api.py`      | Recherches API avec réponses simulées               |
 
 Certains tests nécessitent les fichiers audio de test et une sortie audio fonctionnelle. Les tests de lecture peuvent nécessiter une interaction de l'utilisateur.
 

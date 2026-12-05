@@ -1,9 +1,16 @@
 Exemples :
     -> Analyser un fichier audio :
-        python cli.py -f "musique.mp3"
+        python -m src.cli.cli -f "musique_test/Sofiane-Pamart-Medellin.flac"
     -> Explorer un dossier :
-        python cli.py -d "C:/Musique"
+        python -m src.cli.cli -d musique_test
     -> Explorer un dossier et créer une playlist :
-        python cli.py -d "C:/Musique" -o "playlist.xspf"
-    -> Lire un fichier audio :
-        python cli.py -p "musique.mp3"
+        python -m src.cli.cli -d musique_test -o ma_playlist.xspf
+    -> Lire un fichier audio ou une playlist XSPF :
+        python -m src.cli.cli -p "musique_test/Sofiane-Pamart-Medellin.flac"
+        python -m src.cli.cli -p musique_test/default_playlist.xspf
+    -> Modifier les tags
+        python -m src.cli.cli --modifier "musique_test/Sofiane-Pamart-Medellin.flac" --tag "album=PLANET" --tag "artist=Sofiane Pamart"
+    -> Afficher l'album d'un fichier :
+        python -m src.cli.cli --album "musique_test/Sofiane-Pamart-Medellin.flac"
+    -> Ouvrir la fenêtre graphique :
+        python -m src.gui.main

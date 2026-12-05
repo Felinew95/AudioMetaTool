@@ -117,6 +117,10 @@ Fonctions membres publiques</h2></td></tr>
 <tr class="memitem:a5d0cb16aefd6b053fa8cf3d018bfb3c7" id="r_a5d0cb16aefd6b053fa8cf3d018bfb3c7"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a5d0cb16aefd6b053fa8cf3d018bfb3c7">__init__</a> (self)</td></tr>
 <tr class="memitem:aa7f4cac19d32bdfcb1c027896aedea33" id="r_aa7f4cac19d32bdfcb1c027896aedea33"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aa7f4cac19d32bdfcb1c027896aedea33">executer</a> (self, list[str]|None arguments=None)</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Attributs publics statiques</h2></td></tr>
+<tr class="memitem:add34bf96e92c797c5f63783443407999" id="r_add34bf96e92c797c5f63783443407999"><td class="memItemLeft">dict&#160;</td><td class="memItemRight"><a class="el" href="#add34bf96e92c797c5f63783443407999">NAMESPACE</a> = {&quot;x&quot;: &quot;http://xspf.org/ns/0/&quot;}</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Fonctions membres protégées</h2></td></tr>
 <tr class="memitem:a3ca64a594f4a4a1948fc22a68b02f0d3" id="r_a3ca64a594f4a4a1948fc22a68b02f0d3"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a3ca64a594f4a4a1948fc22a68b02f0d3">_set_arguments</a> (self)</td></tr>
@@ -126,6 +130,7 @@ Fonctions membres protégées</h2></td></tr>
 <tr class="memitem:a76216da8f7da30a59e2678b5f60e541a" id="r_a76216da8f7da30a59e2678b5f60e541a"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a76216da8f7da30a59e2678b5f60e541a">_jouer_playlist</a> (self, Path fichier)</td></tr>
 <tr class="memitem:a4fb56475dab3a852a9d5dcb73698ae72" id="r_a4fb56475dab3a852a9d5dcb73698ae72"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a4fb56475dab3a852a9d5dcb73698ae72">_afficher_album</a> (self, Path fichier)</td></tr>
 <tr class="memitem:a4e2c117ea7b09e2d94ea7a5a027bff39" id="r_a4e2c117ea7b09e2d94ea7a5a027bff39"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a4e2c117ea7b09e2d94ea7a5a027bff39">_verifier_extension_fichier</a> (self, Path chemin)</td></tr>
+<tr class="memitem:aea979066b0ed375a8c1bd8e88b529452" id="r_aea979066b0ed375a8c1bd8e88b529452"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#aea979066b0ed375a8c1bd8e88b529452">_modifier_tags</a> (self, Namespace args)</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-attribs" class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Attributs protégés</h2></td></tr>
@@ -142,7 +147,7 @@ dossiers, de lire des fichiers audio et de modifier leurs tags
 à partir d'arguments fournis dans le terminal.
 
 Attributs de classe déclarés :
-    Aucun déclaré.
+    NAMESPACE : dict[str, str]
 Attributs d’instance affectés dans la classe :
     _parser : ArgumentParser
     _builderPisteAudio : PisteAudioBuilder
@@ -156,6 +161,7 @@ Prototypes déclarés :
     _jouer(self, chemin: Path) -&gt; None
     _jouer_playlist(self, fichier: Path) -&gt; None
     _afficher_album(self, fichier: Path) -&gt; None
+    _modifier_tags(self, args: Namespace) -&gt; None
     _verifier_extension_fichier(self, chemin: Path) -&gt; None
     executer(self, arguments: list[str] | None=None) -&gt; int
 </pre> </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Documentation des constructeurs et destructeur</h2>
@@ -389,10 +395,50 @@ Retour : None.
 </div><div class="memdoc">
 <pre class="fragment">Lit les pistes locales XSPF dans leur ordre.
 
+Parcourt une playlist XSPF et traite les pistes audio locales dans leur ordre
+d'apparition. Résout les chemins relatifs et ignore les URI non prises en charge
+ainsi que les pistes dont les fichiers sont introuvables.
+
+:param fichier: Chemin du fichier XSPF.
+:return: None
 Signature documentaire :
 Arguments :
     fichier : Path
 Retour : None.
+</pre> 
+</div>
+</div>
+<a id="aea979066b0ed375a8c1bd8e88b529452" name="aea979066b0ed375a8c1bd8e88b529452"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea979066b0ed375a8c1bd8e88b529452">&#9670;&#160;</a></span>_modifier_tags()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None src.cli.cli.InterfaceCLI._modifier_tags </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Namespace</td>          <td class="paramname"><span class="paramname"><em>args</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Modifie les métadonnées d'un fichier audio à partir des tags fournis
+en arguments, puis enregistre les modifications et affiche la piste.
+
+:param args: Arguments contenant le chemin du fichier audio et les tags à modifier.
+:return: None
 </pre> 
 </div>
 </div>
@@ -600,11 +646,33 @@ Retour : int.
 </table>
 </div><div class="memdoc">
 <b>Valeur initiale :</b><div class="fragment"><div class="line">=  ArgumentParser(</div>
-<div class="line">            description=lire_fichier(str(FICHIER_DESCRIPTION_CLI)) <span class="keywordflow">if</span> FICHIER_DESCRIPTION_CLI.is_file() <span class="keywordflow">else</span> <span class="stringliteral">&quot;AudioMetaTool : analyse et lecture audio&quot;</span>,</div>
+<div class="line">            description=lire_fichier(str(FICHIER_DESCRIPTION_CLI)),</div>
 <div class="line">            formatter_class=RawDescriptionHelpFormatter,</div>
-<div class="line">            epilog = lire_fichier(str(FICHIER_EXEMPLE_GUI)) <span class="keywordflow">if</span> FICHIER_EXEMPLE_GUI.is_file() <span class="keywordflow">else</span> <span class="stringliteral">&quot;GUI : python -m src.gui.main&quot;</span></div>
+<div class="line">            epilog = lire_fichier(str(FICHIER_EXEMPLE_GUI))</div>
 <div class="line">        )</div>
 </div><!-- fragment -->
+</div>
+</div>
+<a id="add34bf96e92c797c5f63783443407999" name="add34bf96e92c797c5f63783443407999"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add34bf96e92c797c5f63783443407999">&#9670;&#160;</a></span>NAMESPACE</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.cli.cli.InterfaceCLI.NAMESPACE = {&quot;x&quot;: &quot;http://xspf.org/ns/0/&quot;}</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
 </div>
 </div>
 <hr/>La documentation de cette classe a été générée à partir du fichier suivant :<ul>

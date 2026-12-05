@@ -52,9 +52,9 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "____init_____8py.html",
-"classsrc_1_1gui_1_1dialogues_1_1_dialogue_pochette_1_1_dialogue_pochette.html#aee1bf2430314af67babc7ef214e8021f",
-"classsrc_1_1library_1_1donnees_1_1_metadonnees_audio_1_1_metadonnees_audio.html#a2e01036cede1957b6acb497cf8ec97e2",
-"classsrc_1_1library_1_1traitement_1_1_recherche_a_p_i_1_1_recherche_a_p_i.html#aa3d8a9bb42e45f506b26878ae3ff969e"
+"classsrc_1_1gui_1_1dialogues_1_1_dialogue_pochette_1_1_dialogue_pochette.html#aed6ad0caf89c10187a23c53ef4a856c9",
+"classsrc_1_1library_1_1donnees_1_1_metadonnees_audio_1_1_metadonnees_audio.html#a234b3ee61a604a64ec13e578deabc5db",
+"classsrc_1_1library_1_1traitement_1_1_recherche_a_p_i_1_1_recherche_a_p_i.html#a7a689511a68bd862ebcad9b76c5cf509"
 ];
 
 const SYNCONMSG = 'cliquez pour désactiver la synchronisation du panel';

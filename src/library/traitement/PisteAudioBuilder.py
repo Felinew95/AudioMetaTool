@@ -35,6 +35,7 @@ from mutagen import File
 from mutagen.flac import FLAC
 from mutagen.mp3 import MP3
 
+from src.config.constantes import TAILLE_FICHIER_MO
 from src.library.donnees.MetadonneesAudio import MetadonneesAudio
 from src.library.donnees.PisteAudio import PisteAudio
 from src.library.donnees.PochettePiste import PochettePiste
@@ -111,7 +112,7 @@ class PisteAudioBuilder:
         """
         self._charger_fichier(fichier)
 
-    def _charger_fichier(self, fichier: Path):
+    def _charger_fichier(self, fichier: Path) -> None:
         """
         Vérifie et charge un fichier audio dans le Builder.
 
@@ -142,9 +143,18 @@ class PisteAudioBuilder:
         if audio is None:
             raise ValueError(f"Format audio non reconnu : {fichier}")
 
-        type_attendu, mime_attendu = (MP3, "audio/mpeg") if extension == ".mp3" else (FLAC, "audio/flac")
+        type_attendu, mime_attendu = (
+            (MP3, "audio/mpeg") if extension == ".mp3" else (FLAC, "audio/flac")
+        )
         mimes = set(audio.mime)
-        if not isinstance(audio, type_attendu) or not (mimes & ({mime_attendu, "audio/x-flac"} if extension == ".flac" else {mime_attendu})):
+        if not isinstance(audio, type_attendu) or not (
+            mimes
+            & (
+                {mime_attendu, "audio/x-flac"}
+                if extension == ".flac"
+                else {mime_attendu}
+            )
+        ):
             raise ValueError(f"Type MIME incompatible avec {extension} : {fichier}")
 
         # Mise à jour
@@ -276,7 +286,7 @@ class PisteAudioBuilder:
             )
 
         # Extraction de la taille en Mo du fichier
-        taille: float | int = self._fichier.stat().st_size / 1_000_000
+        taille: float | int = self._fichier.stat().st_size / TAILLE_FICHIER_MO
 
         # Création de la piste musicale
         return PisteAudio(str(self._fichier), taille, metadonnees, pochette)
