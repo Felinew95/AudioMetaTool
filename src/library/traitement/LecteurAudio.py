@@ -266,6 +266,7 @@ class LecteurAudio(Thread):
 
         if pygame.mixer.get_init() is not None:
             pygame.mixer.music.stop()
+            pygame.mixer.music.unload()
 
     # Définition des propriétés
     fichier: property = property(_get_fichier, _set_fichier)

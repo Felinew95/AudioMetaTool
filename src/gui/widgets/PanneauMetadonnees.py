@@ -88,6 +88,7 @@ class PanneauMetadonnees(QFrame):
 
     metadonnees_modifiees = pyqtSignal(object)
     pochette_modifiee = pyqtSignal(object)
+    sauvegarde_demandee = pyqtSignal(object)
 
     def __init__(self) -> None:
         """
@@ -189,7 +190,9 @@ class PanneauMetadonnees(QFrame):
 
             valeur = QLabel("—")
             valeur.setWordWrap(True)
-            valeur.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            valeur.setAlignment(
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+            )
             valeur.setAccessibleName(nom)
             valeur.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
@@ -304,6 +307,7 @@ class PanneauMetadonnees(QFrame):
         if not modifications:
             return
         try:
+            self.sauvegarde_demandee.emit(piste)
             EditeurMetadonnees.enregistrer(piste, modifications)
         except (OSError, ValueError, MutagenError) as erreur:
             QMessageBox.warning(self, "Erreur de sauvegarde", str(erreur))

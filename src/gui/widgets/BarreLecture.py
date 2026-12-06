@@ -404,7 +404,10 @@ class BarreLecture(QFrame):
             piste : PisteAudio
         Retour : None.
         """
-        if self._piste is not None and self._piste.chemin_fichier == piste.chemin_fichier:
+        if (
+            self._piste is not None
+            and self._piste.chemin_fichier == piste.chemin_fichier
+        ):
             self._titre.setText(piste.metadonnees.titre)
             self._artiste.setText(piste.metadonnees.artiste)
             self._afficher_pochette(piste)
@@ -655,6 +658,19 @@ class BarreLecture(QFrame):
 
         self._progression.setValue(0)
         self._temps_ecoule.setText("00:00")
+
+    def liberer_fichier(self, piste: PisteAudio) -> None:
+        """
+        Libère le fichier audio avant la modification de ses tags.
+
+        :param piste: Piste audio à modifier.
+        :return: None.
+        """
+        if (
+            self._piste is not None
+            and self._piste.chemin_fichier == piste.chemin_fichier
+        ):
+            self.arreter()
 
     @staticmethod
     def _formater_duree(duree: int) -> str:

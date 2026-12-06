@@ -235,6 +235,9 @@ class FenetrePrincipale(QMainWindow):
 
         # Création du lecteur audio
         self._barre_lecture = BarreLecture()
+        self._panneau_metadonnees.sauvegarde_demandee.connect(
+            self._barre_lecture.liberer_fichier
+        )
 
         self._bibliotheque.lecture_demandee.connect(self._lire_piste)
         self._barre_lecture.precedent_demande.connect(self._lire_precedent)
@@ -431,7 +434,8 @@ class FenetrePrincipale(QMainWindow):
         if self._playlists_modifiees:
             noms = "\n".join(sorted(self._playlists_modifiees))
             reponse = QMessageBox.question(
-                self, "Modifications non sauvegardées",
+                self,
+                "Modifications non sauvegardées",
                 f"Playlists non sauvegardées :\n{noms}\n\n"
                 "Quitter sans enregistrer ?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -519,7 +523,8 @@ class FenetrePrincipale(QMainWindow):
         nom = "Playlist par défaut"
         if nom in self._playlists_modifiees:
             reponse = QMessageBox.question(
-                self, "Playlist par défaut",
+                self,
+                "Playlist par défaut",
                 "Remplacer la playlist par défaut non sauvegardée ?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
@@ -544,7 +549,9 @@ class FenetrePrincipale(QMainWindow):
         """
         self._playlist_active = nom
         self._barre_laterale.selectionner_playlist(nom)
-        self._bibliotheque.afficher_playlist(nom, self._playlists[nom], self._destinations.get(nom))
+        self._bibliotheque.afficher_playlist(
+            nom, self._playlists[nom], self._destinations.get(nom)
+        )
 
     def _ajouter_a_playlist(self, nom: str, chemin: str) -> None:
         """
@@ -565,7 +572,9 @@ class FenetrePrincipale(QMainWindow):
                     self._afficher_playlist(nom)
                 return
 
-    def _playlist_exportee(self, nom: str, pistes: list[PisteAudio], destination: Path) -> None:
+    def _playlist_exportee(
+        self, nom: str, pistes: list[PisteAudio], destination: Path
+    ) -> None:
         """
         Référence une playlist sauvegardée dans la navigation.
 
@@ -596,7 +605,9 @@ class FenetrePrincipale(QMainWindow):
             Aucun argument explicite.
         Retour : None.
         """
-        fichier, _ = QFileDialog.getOpenFileName(self, "Ouvrir playlist", "", "Playlists XSPF (*.xspf)")
+        fichier, _ = QFileDialog.getOpenFileName(
+            self, "Ouvrir playlist", "", "Playlists XSPF (*.xspf)"
+        )
         if not fichier:
             return
         destination = Path(fichier)
@@ -617,7 +628,10 @@ class FenetrePrincipale(QMainWindow):
                 else:
                     ignores += 1
                     continue
-                if chemin.suffix.lower() not in (".mp3", ".flac") or not chemin.is_file():
+                if (
+                    chemin.suffix.lower() not in (".mp3", ".flac")
+                    or not chemin.is_file()
+                ):
                     ignores += 1
                     continue
                 chemins.append(str(chemin.resolve()))
@@ -625,14 +639,21 @@ class FenetrePrincipale(QMainWindow):
             ignores += len(chemins) - len(pistes)
             if not pistes:
                 raise ValueError("Aucune piste locale compatible disponible.")
-            nom = self._nom_unique(racine.findtext("x:title", default=destination.stem, namespaces=ns) or destination.stem)
+            nom = self._nom_unique(
+                racine.findtext("x:title", default=destination.stem, namespaces=ns)
+                or destination.stem
+            )
             self._playlists[nom] = pistes
             self._destinations[nom] = destination
             self._barre_laterale.ajouter_playlist(nom)
             self._afficher_playlist(nom)
             if ignores:
                 self._marquer_modification(nom, True)
-                QMessageBox.warning(self, "Playlist partielle", f"{ignores} piste(s) inaccessible(s) ou non compatible(s).")
+                QMessageBox.warning(
+                    self,
+                    "Playlist partielle",
+                    f"{ignores} piste(s) inaccessible(s) ou non compatible(s).",
+                )
         except (ET.ParseError, OSError, ValueError) as erreur:
             QMessageBox.warning(self, "Erreur XSPF", str(erreur))
 
