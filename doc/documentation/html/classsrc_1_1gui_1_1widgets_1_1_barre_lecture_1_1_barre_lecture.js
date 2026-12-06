@@ -14,6 +14,7 @@ var classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture =
     [ "actualiser_selection", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#aad120cb3763a4883481266316a485a75", null ],
     [ "appliquer_theme", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#aea35fdae7e8fbea486ca8a611fefed40", null ],
     [ "arreter", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#a2e9df7e1a05bf9d4b97d812ebbaab3b3", null ],
+    [ "liberer_fichier", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#ab15352b43e65c9c513456a68499e9054", null ],
     [ "lire_piste", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#acf76ace656b68f5a966c67310bf717f5", null ],
     [ "_actualiser_progression", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#ae2b3769ccd8a9bc68ab1cb252fbedc67", null ],
     [ "_artiste", "classsrc_1_1gui_1_1widgets_1_1_barre_lecture_1_1_barre_lecture.html#a84b5499b61c543ee23f14438cfcf256c", null ],

@@ -185,7 +185,7 @@ class SerialiseurXSPF:
         Convertit un chemin d'accès en URI conforme au format XSPF.
 
         Le format XSPF impose que la localisation d'une piste soit une URI absolue.
-        Cette méthode convertit un chemin local (ex : C:\Musique\chanson.mp3) en URI (ex : file:///C:/Musique/chanson.mp3).
+        Cette méthode convertit un chemin local (ex : C:/Musique/chanson.mp3) en URI (ex : file:///C:/Musique/chanson.mp3).
 
         :param chemin: Chemin d'accès local du fichier audio.
         :return: URI correspondante au chemin d'accès.
@@ -195,6 +195,7 @@ class SerialiseurXSPF:
             chemin : str
         Retour : str.
         """
+
         return Path(chemin).resolve().as_uri()
 
     def _ecrire_fichier(self, arbre: ET.ElementTree, chemin: Path) -> None:

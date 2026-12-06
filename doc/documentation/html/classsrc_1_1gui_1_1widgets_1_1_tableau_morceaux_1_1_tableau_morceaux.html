@@ -149,6 +149,11 @@ Fonctions membres protégées</h2></td></tr>
 <tr class="memitem:ab4065086e914354511ff2f1984e6e206" id="r_ab4065086e914354511ff2f1984e6e206"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#ab4065086e914354511ff2f1984e6e206">_enregistrer_playlist</a> (self, list[<a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a>] pistes, Path destination)</td></tr>
 <tr class="memitem:a9d291de1a14f03d87e752cc8dc7dd8f1" id="r_a9d291de1a14f03d87e752cc8dc7dd8f1"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a9d291de1a14f03d87e752cc8dc7dd8f1">_ajouter_pistes</a> (self, list[str] fichiers)</td></tr>
 <tr class="memitem:ac6ec348416f66bb3606c3be06963ff45" id="r_ac6ec348416f66bb3606c3be06963ff45"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#ac6ec348416f66bb3606c3be06963ff45">_actualiser_tableau</a> (self)</td></tr>
+<tr class="memitem:a409f3a6a6e42ea8a92daa94ed61115d6" id="r_a409f3a6a6e42ea8a92daa94ed61115d6"><td class="memItemLeft">str&#160;</td><td class="memItemRight"><a class="el" href="#a409f3a6a6e42ea8a92daa94ed61115d6">_cle_groupe</a> (self, <a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a> piste)</td></tr>
+<tr class="memitem:a2d79e0e0d052ac663a4f30dd9f5a2318" id="r_a2d79e0e0d052ac663a4f30dd9f5a2318"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a2d79e0e0d052ac663a4f30dd9f5a2318">_correspond_recherche</a> (self, <a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a> piste)</td></tr>
+<tr class="memitem:a905643e0422fba5073ccb293ac102c69" id="r_a905643e0422fba5073ccb293ac102c69"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a905643e0422fba5073ccb293ac102c69">_actualiser_groupes</a> (self)</td></tr>
+<tr class="memitem:ab62db788fee67c65a82f1b339482c0f9" id="r_ab62db788fee67c65a82f1b339482c0f9"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#ab62db788fee67c65a82f1b339482c0f9">_ouvrir_groupe</a> (self, int ligne, int colonne)</td></tr>
+<tr class="memitem:afc3d1079b8882e561fe9b6bafc4dfd6f" id="r_afc3d1079b8882e561fe9b6bafc4dfd6f"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#afc3d1079b8882e561fe9b6bafc4dfd6f">_retour_groupes</a> (self)</td></tr>
 <tr class="memitem:a8df855b2f3b69058b032fc2af213f3d0" id="r_a8df855b2f3b69058b032fc2af213f3d0"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#a8df855b2f3b69058b032fc2af213f3d0">_selectionner_piste</a> (self)</td></tr>
 <tr class="memitem:ab5a2a70f0b53d12887b754a10b9911a2" id="r_ab5a2a70f0b53d12887b754a10b9911a2"><td class="memItemLeft">None&#160;</td><td class="memItemRight"><a class="el" href="#ab5a2a70f0b53d12887b754a10b9911a2">_demander_lecture</a> (self, int ligne, int colonne)</td></tr>
 </table><table class="memberdecls">
@@ -160,13 +165,20 @@ Fonctions membres protégées statiques</h2></td></tr>
 Attributs protégés</h2></td></tr>
 <tr class="memitem:af5629b0affb1af85702ea0b153514942" id="r_af5629b0affb1af85702ea0b153514942"><td class="memItemLeft">list&#160;</td><td class="memItemRight"><a class="el" href="#af5629b0affb1af85702ea0b153514942">_pistes</a> = []</td></tr>
 <tr class="memitem:ac08074fc5f810cf8fee6bf9b99c63ba4" id="r_ac08074fc5f810cf8fee6bf9b99c63ba4"><td class="memItemLeft">str&#160;</td><td class="memItemRight"><a class="el" href="#ac08074fc5f810cf8fee6bf9b99c63ba4">_recherche</a> = &quot;&quot;</td></tr>
-<tr class="memitem:aec18795f1623b547748f7a0f20527abc" id="r_aec18795f1623b547748f7a0f20527abc"><td class="memItemLeft">list[<a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a>]|None&#160;</td><td class="memItemRight"><a class="el" href="#aec18795f1623b547748f7a0f20527abc">_playlist</a> = None</td></tr>
+<tr class="memitem:aab75dc8a86010f50db6ed0bd59207cf1" id="r_aab75dc8a86010f50db6ed0bd59207cf1"><td class="memItemLeft">list[<a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a>]|None&#160;</td><td class="memItemRight"><a class="el" href="#aab75dc8a86010f50db6ed0bd59207cf1">_playlist</a> = None</td></tr>
 <tr class="memitem:ae963819bd98c4e4fee5e9908ee1ff682" id="r_ae963819bd98c4e4fee5e9908ee1ff682"><td class="memItemLeft">Path|None&#160;</td><td class="memItemRight"><a class="el" href="#ae963819bd98c4e4fee5e9908ee1ff682">_destination</a> = None</td></tr>
+<tr class="memitem:a303000676c161d87f94f22eab194ae8a" id="r_a303000676c161d87f94f22eab194ae8a"><td class="memItemLeft">str&#160;</td><td class="memItemRight"><a class="el" href="#a303000676c161d87f94f22eab194ae8a">_categorie</a> = &quot;Morceaux&quot;</td></tr>
+<tr class="memitem:ac8e64443816667903c2db425b9c59941" id="r_ac8e64443816667903c2db425b9c59941"><td class="memItemLeft">str|None&#160;</td><td class="memItemRight"><a class="el" href="#ac8e64443816667903c2db425b9c59941">_groupe</a> = None</td></tr>
 <tr class="memitem:a4fd511001ec7e056ffd3489a14b1320b" id="r_a4fd511001ec7e056ffd3489a14b1320b"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4fd511001ec7e056ffd3489a14b1320b">_disposition</a> = QVBoxLayout(self)</td></tr>
 <tr class="memitem:a3e49fa7e55eeeffb8145d2a0ad1f5dcc" id="r_a3e49fa7e55eeeffb8145d2a0ad1f5dcc"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3e49fa7e55eeeffb8145d2a0ad1f5dcc">_titre</a> = QLabel(&quot;Morceaux&quot;)</td></tr>
 <tr class="memitem:af4a61f08aaf24c2e86aafcef27678282" id="r_af4a61f08aaf24c2e86aafcef27678282"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#af4a61f08aaf24c2e86aafcef27678282">_compteur</a> = QLabel(&quot;0 morceau&quot;)</td></tr>
 <tr class="memitem:a4955752e8303d487c3f748c187f68ff1" id="r_a4955752e8303d487c3f748c187f68ff1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4955752e8303d487c3f748c187f68ff1">_importer_fichiers</a></td></tr>
 <tr class="memitem:aebc26447bc2e1046fdaaf2ee2b840e94" id="r_aebc26447bc2e1046fdaaf2ee2b840e94"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aebc26447bc2e1046fdaaf2ee2b840e94">_importer_dossier</a></td></tr>
+<tr class="memitem:a6f31036c396137c35103d84157bce226" id="r_a6f31036c396137c35103d84157bce226"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6f31036c396137c35103d84157bce226">_bouton_export</a> = bouton_export</td></tr>
+<tr class="memitem:aebdddc2b63f44cd57b9ae0a251be7c11" id="r_aebdddc2b63f44cd57b9ae0a251be7c11"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aebdddc2b63f44cd57b9ae0a251be7c11">_retour</a> = QPushButton(&quot;Retour aux catégories&quot;)</td></tr>
+<tr class="memitem:a6f11c1f7871a6c361181949cc8d10e65" id="r_a6f11c1f7871a6c361181949cc8d10e65"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6f11c1f7871a6c361181949cc8d10e65">_retour_groupes</a></td></tr>
+<tr class="memitem:afaa1d4d0714801a5e439c3dc9b78a8e9" id="r_afaa1d4d0714801a5e439c3dc9b78a8e9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#afaa1d4d0714801a5e439c3dc9b78a8e9">_groupes</a> = QTableWidget(0, 2)</td></tr>
+<tr class="memitem:aeea0adf76c57de858dc088455f9d6b25" id="r_aeea0adf76c57de858dc088455f9d6b25"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aeea0adf76c57de858dc088455f9d6b25">_ouvrir_groupe</a></td></tr>
 <tr class="memitem:a82addd92f6b08c21e3c65063abf4a73e" id="r_a82addd92f6b08c21e3c65063abf4a73e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a82addd92f6b08c21e3c65063abf4a73e">_tableau</a> = <a class="el" href="classsrc_1_1gui_1_1widgets_1_1_tableau_morceaux_1_1_tableau_glissable.html">TableauGlissable</a>()</td></tr>
 <tr class="memitem:a484ac5e839974c1a3528f48090c9f35a" id="r_a484ac5e839974c1a3528f48090c9f35a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a484ac5e839974c1a3528f48090c9f35a">_selectionner_piste</a></td></tr>
 <tr class="memitem:a886d0d3ad255d22e8af2cab36d3ce87e" id="r_a886d0d3ad255d22e8af2cab36d3ce87e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a886d0d3ad255d22e8af2cab36d3ce87e">_demander_lecture</a></td></tr>
@@ -196,6 +208,11 @@ Attributs d’instance affectés dans la classe :
     _recherche : str
     _playlist : list[PisteAudio] | None
     _destination : Path | None
+    _categorie : str
+    _groupe : str | None
+    _groupes : QTableWidget
+    _retour : QPushButton
+    _bouton_export : QPushButton
     _disposition : QVBoxLayout
     _titre : QLabel
     _compteur : QLabel
@@ -209,6 +226,11 @@ Prototypes déclarés :
     enregistrer_playlist(self) -&gt; None
     _ajouter_pistes(self, fichiers: list[str]) -&gt; None
     _actualiser_tableau(self) -&gt; None
+    _cle_groupe(self, piste: PisteAudio) -&gt; str
+    _correspond_recherche(self, piste: PisteAudio) -&gt; bool
+    _actualiser_groupes(self) -&gt; None
+    _ouvrir_groupe(self, ligne: int, colonne: int) -&gt; None
+    _retour_groupes(self) -&gt; None
     actualiser_piste(self, piste: PisteAudio) -&gt; None
     filtrer_morceaux(self, recherche: str) -&gt; None
     afficher_categorie(self, categorie: str) -&gt; None
@@ -246,6 +268,31 @@ Retour : None.
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Documentation des fonctions membres</h2>
+<a id="a905643e0422fba5073ccb293ac102c69" name="a905643e0422fba5073ccb293ac102c69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a905643e0422fba5073ccb293ac102c69">&#9670;&#160;</a></span>_actualiser_groupes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None src.gui.widgets.TableauMorceaux.TableauMorceaux._actualiser_groupes </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Affiche les groupes et leurs nombres de pistes correspondant à la recherche.</pre> 
+</div>
+</div>
 <a id="ac6ec348416f66bb3606c3be06963ff45" name="ac6ec348416f66bb3606c3be06963ff45"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac6ec348416f66bb3606c3be06963ff45">&#9670;&#160;</a></span>_actualiser_tableau()</h2>
 
@@ -318,6 +365,64 @@ Arguments :
     fichiers : list[str]
 Retour : None.
 </pre> 
+</div>
+</div>
+<a id="a409f3a6a6e42ea8a92daa94ed61115d6" name="a409f3a6a6e42ea8a92daa94ed61115d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a409f3a6a6e42ea8a92daa94ed61115d6">&#9670;&#160;</a></span>_cle_groupe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> str src.gui.widgets.TableauMorceaux.TableauMorceaux._cle_groupe </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a></td>          <td class="paramname"><span class="paramname"><em>piste</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Retourne le nom du groupe (str) de la piste (PisteAudio).</pre> 
+</div>
+</div>
+<a id="a2d79e0e0d052ac663a4f30dd9f5a2318" name="a2d79e0e0d052ac663a4f30dd9f5a2318"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2d79e0e0d052ac663a4f30dd9f5a2318">&#9670;&#160;</a></span>_correspond_recherche()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> bool src.gui.widgets.TableauMorceaux.TableauMorceaux._correspond_recherche </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a></td>          <td class="paramname"><span class="paramname"><em>piste</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Indique (bool) si la piste (PisteAudio) correspond à la recherche.</pre> 
 </div>
 </div>
 <a id="ab5a2a70f0b53d12887b754a10b9911a2" name="ab5a2a70f0b53d12887b754a10b9911a2"></a>
@@ -544,6 +649,65 @@ Retour : None.
 </pre> 
 </div>
 </div>
+<a id="ab62db788fee67c65a82f1b339482c0f9" name="ab62db788fee67c65a82f1b339482c0f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab62db788fee67c65a82f1b339482c0f9">&#9670;&#160;</a></span>_ouvrir_groupe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None src.gui.widgets.TableauMorceaux.TableauMorceaux._ouvrir_groupe </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>ligne</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>colonne</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Ouvre le groupe de la ligne (int) activée, quelle que soit la colonne (int).</pre> 
+</div>
+</div>
+<a id="afc3d1079b8882e561fe9b6bafc4dfd6f" name="afc3d1079b8882e561fe9b6bafc4dfd6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afc3d1079b8882e561fe9b6bafc4dfd6f">&#9670;&#160;</a></span>_retour_groupes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"> None src.gui.widgets.TableauMorceaux.TableauMorceaux._retour_groupes </td>
+          <td>(</td>
+          <td class="paramtype"></td>          <td class="paramname"><span class="paramname"><em>self</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<pre class="fragment">Revient à la liste des groupes de la catégorie active.</pre> 
+</div>
+</div>
 <a id="a8df855b2f3b69058b032fc2af213f3d0" name="a8df855b2f3b69058b032fc2af213f3d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8df855b2f3b69058b032fc2af213f3d0">&#9670;&#160;</a></span>_selectionner_piste()</h2>
 
@@ -623,7 +787,7 @@ Retour : None.
         </tr>
       </table>
 </div><div class="memdoc">
-<pre class="fragment">Actualise le titre de la catégorie musicale.
+<pre class="fragment">Affiche la bibliothèque ou la liste des groupes de la catégorie.
 
 :param categorie: Nom de la catégorie sélectionnée.
 :return: None. Aucune valeur n'est retournée.
@@ -805,6 +969,50 @@ Retour : list[PisteAudio].
 </div>
 </div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Documentation des données membres</h2>
+<a id="a6f31036c396137c35103d84157bce226" name="a6f31036c396137c35103d84157bce226"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f31036c396137c35103d84157bce226">&#9670;&#160;</a></span>_bouton_export</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._bouton_export = bouton_export</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a303000676c161d87f94f22eab194ae8a" name="a303000676c161d87f94f22eab194ae8a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a303000676c161d87f94f22eab194ae8a">&#9670;&#160;</a></span>_categorie</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._categorie = &quot;Morceaux&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af4a61f08aaf24c2e86aafcef27678282" name="af4a61f08aaf24c2e86aafcef27678282"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af4a61f08aaf24c2e86aafcef27678282">&#9670;&#160;</a></span>_compteur</h2>
 
@@ -893,6 +1101,50 @@ Retour : list[PisteAudio].
 
 </div>
 </div>
+<a id="ac8e64443816667903c2db425b9c59941" name="ac8e64443816667903c2db425b9c59941"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac8e64443816667903c2db425b9c59941">&#9670;&#160;</a></span>_groupe</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">str | None src.gui.widgets.TableauMorceaux.TableauMorceaux._groupe = None</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="afaa1d4d0714801a5e439c3dc9b78a8e9" name="afaa1d4d0714801a5e439c3dc9b78a8e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afaa1d4d0714801a5e439c3dc9b78a8e9">&#9670;&#160;</a></span>_groupes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._groupes = QTableWidget(0, 2)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aebc26447bc2e1046fdaaf2ee2b840e94" name="aebc26447bc2e1046fdaaf2ee2b840e94"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aebc26447bc2e1046fdaaf2ee2b840e94">&#9670;&#160;</a></span>_importer_dossier</h2>
 
@@ -937,6 +1189,28 @@ Retour : list[PisteAudio].
 
 </div>
 </div>
+<a id="aeea0adf76c57de858dc088455f9d6b25" name="aeea0adf76c57de858dc088455f9d6b25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeea0adf76c57de858dc088455f9d6b25">&#9670;&#160;</a></span>_ouvrir_groupe</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._ouvrir_groupe</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="af5629b0affb1af85702ea0b153514942" name="af5629b0affb1af85702ea0b153514942"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af5629b0affb1af85702ea0b153514942">&#9670;&#160;</a></span>_pistes</h2>
 
@@ -959,8 +1233,8 @@ Retour : list[PisteAudio].
 
 </div>
 </div>
-<a id="aec18795f1623b547748f7a0f20527abc" name="aec18795f1623b547748f7a0f20527abc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aec18795f1623b547748f7a0f20527abc">&#9670;&#160;</a></span>_playlist</h2>
+<a id="aab75dc8a86010f50db6ed0bd59207cf1" name="aab75dc8a86010f50db6ed0bd59207cf1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aab75dc8a86010f50db6ed0bd59207cf1">&#9670;&#160;</a></span>_playlist</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -969,7 +1243,7 @@ Retour : list[PisteAudio].
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._playlist = None</td>
+          <td class="memname">list[<a class="el" href="classsrc_1_1library_1_1donnees_1_1_piste_audio_1_1_piste_audio.html">PisteAudio</a>] | None src.gui.widgets.TableauMorceaux.TableauMorceaux._playlist = None</td>
         </tr>
       </table>
   </td>
@@ -992,6 +1266,50 @@ Retour : list[PisteAudio].
       <table class="memname">
         <tr>
           <td class="memname">str src.gui.widgets.TableauMorceaux.TableauMorceaux._recherche = &quot;&quot;</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aebdddc2b63f44cd57b9ae0a251be7c11" name="aebdddc2b63f44cd57b9ae0a251be7c11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebdddc2b63f44cd57b9ae0a251be7c11">&#9670;&#160;</a></span>_retour</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._retour = QPushButton(&quot;Retour aux catégories&quot;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a6f11c1f7871a6c361181949cc8d10e65" name="a6f11c1f7871a6c361181949cc8d10e65"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f11c1f7871a6c361181949cc8d10e65">&#9670;&#160;</a></span>_retour_groupes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">src.gui.widgets.TableauMorceaux.TableauMorceaux._retour_groupes</td>
         </tr>
       </table>
   </td>

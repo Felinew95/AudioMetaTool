@@ -8,6 +8,12 @@ Le logiciel propose une interface graphique (GUI) et une interface en ligne de c
 
 Projet réalisé dans le cadre de la mineure Python de la L3 Informatique, année universitaire 2026–2027.
 
+## Groupe projet 2
+
+- Nassim BERRANDOU
+- Alexandre BURIN
+- Menaouer AMMARI
+
 ## Membres du projet
 
 ### Nassim BERRANDOU

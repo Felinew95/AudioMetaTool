@@ -1,36 +1,42 @@
+# Caches Python
 __pycache__/
 *.py[cod]
-*.pyc
-.venv/
-venv/
-env/
-.env
-.idea/
-.vscode/
-*.egg-info/
-dist/
-build/
-.DS_Store
-Thumbs.db
-*.xspf.tmp
-src/tests_auto/test_audio.flac
-
-# Musique de test (fichiers volumineux)
-musique_test/
-*.mp3
-*.flac
-!src/tests_auto/musique_test/test_audio.mp3
-!src/tests_auto/musique_test/test_audio_2.flac
-# Playlists générées (artefacts)
-*.xspf
-
-# Exception : garder les playlists de test si besoin
-!src/tests_auto/playlist/*.xspf
+.pytest_cache/
 
 # Environnements virtuels
 .venv/
+.venv312/
 venv/
 env/
+.env
+
+# Fichiers des IDE
+.idea/
+.vscode/
 
 # Fichiers générés par pip
 *.egg-info/
+dist/
+build/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Musiques de test
+musique_test/
+*.mp3
+*.flac
+src/tests_auto/test_audio.flac
+
+# Exceptions pour les tests automatiques
+!src/tests_auto/musique_test/
+!src/tests_auto/musique_test/test_audio.mp3
+!src/tests_auto/musique_test/test_audio_2.flac
+
+# Playlists générées
+*.xspf
+*.xspf.tmp
+
+# Playlists de test
+!src/tests_auto/playlist/*.xspf
