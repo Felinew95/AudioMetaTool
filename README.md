@@ -119,11 +119,11 @@ python -m pip install -r requirements.txt
 
 | Bibliothèque | Utilisation                                        |
 | ------------- | -------------------------------------------------- |
-| mutagen       | Extraction et modification des métadonnées audio |
-| pygame        | Lecture audio                                      |
-| pandas        | Exploitation des données CSV de test              |
-| PyQt5         | Interface graphique                                |
-| PyQt5-sip     | Liaison entre Python et Qt                         |
+| mutagen (1.48.1)      | Extraction et modification des métadonnées audio |
+| pygame (2.6.1)       | Lecture audio                                      |
+| pandas (3.1.2)      | Exploitation des données CSV de test              |
+| PyQt5 (5.15.11)       | Interface graphique                                |
+| PyQt5-sip (12.15.0)    | Liaison entre Python et Qt                         |
 
 Les versions des dépendances sont fixées dans `requirements.txt`. Toutes les commandes suivantes sont à exécuter depuis la racine du projet.
 
